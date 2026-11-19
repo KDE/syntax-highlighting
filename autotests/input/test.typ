@@ -366,3 +366,17 @@ Prove theorems.
 
 = Background
 #lorem(40)
+
+// Inline conditionals in markup
+#if true { "Yes" } else { "No" } *after*
+#if { true } {
+  "Yes"
+} /* branch */ else [*No*] _after_
+#if [Yes] != [No] [Different] else [Same]
+#if not { false } and { true } { "Yes" } else { "No" }
+#if false [First] else if true [Second] else { "Third" } *after*
+#if true { "Yes" } elsewhere
+#for x·and in (true,) [#if x·and { "Yes" } *after*]
+#for λ in (("and": true),) [#if λ.and { "Yes" } *after*]
+#if true [Yes]
+else is plain text here.

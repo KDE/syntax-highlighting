@@ -375,8 +375,12 @@ Prove theorems.
 #if [Yes] != [No] [Different] else [Same]
 #if not { false } and { true } { "Yes" } else { "No" }
 #if false [First] else if true [Second] else { "Third" } *after*
+// Non-breaking spaces around the first else
+#if false [First] else if true [Second] else [Third]
 #if true { "Yes" } elsewhere
 #for x·and in (true,) [#if x·and { "Yes" } *after*]
 #for λ in (("and": true),) [#if λ.and { "Yes" } *after*]
 #if true [Yes]
 else is plain text here.
+// A Unicode line separator also ends the inline conditional.
+#if true [Yes] else is still plain text.

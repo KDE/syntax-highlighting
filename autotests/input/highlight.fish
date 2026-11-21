@@ -9,6 +9,8 @@
 ls -l |sort
 ls -1
 /usr/bin/ls -l /usr/local/test/ -xyz       # option as indicator of CommandArgs context
+/usr/bin/'ls' -l
+/usr/bin/"ls" -l
 ./bin/ls -l /usr/abc**/tes?/lkhlk	-xyz   # tabulator as separator
 ../bin/ls -l /usr/abc**/tes?/lkhlk
 ~/bin/ls -l ../usr/lo\ cal/test

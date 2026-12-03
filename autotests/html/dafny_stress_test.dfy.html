@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<title>dafny_stress_test.dfy</title>
+<meta name="generator" content="KF5::SyntaxHighlighting - Definition (Dafny) - Theme (Breeze Light)"/>
+</head><body style="background-color:#ffffff;color:#1f1c1b"><pre>
+<span style="color:#898887">/*</span>
+<span style="color:#898887">Dafny Syntax Highlighter Stress Test</span>
+<span style="color:#898887">Compile with</span>
+<span style="color:#898887">dafny verify dafny_stress_test.dfy </span>
+<span style="color:#898887">*/</span>
+
+<span style="color:#898887">/* Following https://invent.kde.org/frameworks/syntax-highlighting#licensing   */</span>
+<span style="color:#898887">/* </span><span style="color:#ca60ca;font-style:italic">SPDX-FileCopyrightText:</span><span style="color:#898887"> 2026 Clément Aubert &lt;clement.aubert@math.cnrs.fr>   */</span>
+<span style="color:#898887">/* </span><span style="color:#ca60ca;font-style:italic">SPDX-License-Identifier:</span><span style="color:#ca60ca;font-style:italic"> </span><span style="color:#ca60ca;font-style:italic">BSD-3-Clause</span><span style="color:#ca60ca;font-style:italic">                                       </span><span style="color:#898887">*/</span>
+
+<span style="color:#898887">/* Testing comments. */</span>
+
+<span style="color:#898887">/* This is a documentation comment, with /* nested comment */,</span>
+<span style="color:#898887">    a "string" and a few keywords: lemma, requires, forall.</span>
+<span style="color:#898887">    We can also have in-line comments //, stars *  and parenthesis (()).</span>
+<span style="color:#898887">*/</span>
+
+<span style="color:#898887">/* String literal w/ escapes. */</span>
+
+<span style="font-weight:bold">method</span> <span style="color:#644a9b">Test</span>(){
+  <span style="font-weight:bold">var</span> s1 <span style="color:#ca60ca">:=</span>  <span style="color:#bf0303">"String with </span><span style="color:#3daee9">\"</span><span style="color:#bf0303">nested quotes</span><span style="color:#3daee9">\"</span><span style="color:#bf0303">, 'single quotes', </span><span style="color:#3daee9">\'</span><span style="color:#bf0303"> escape </span><span style="color:#3daee9">\\</span><span style="color:#bf0303">, /* comments */"</span>;
+}
+
+<span style="color:#898887">// The rest of this file comes from</span>
+<span style="color:#898887">// https://aubert.info/teaching/2026/fall/csci8320/</span>
+<span style="color:#898887">// and is a solution to the  VerifyThis! 2025 challenge, </span>
+<span style="color:#898887">// presented at</span>
+<span style="color:#898887">// https://verifythis.github.io/onsite/archive/2025/challenges/verifyThis2025-Challenge-1.pdf</span>
+
+
+<span style="color:#898887">// "Mixed" pigeon axiom:</span>
+<span style="color:#898887">// input is an array,</span>
+<span style="color:#898887">// ensures involves sequence.</span>
+
+<span style="font-weight:bold">lemma</span> {<span style="color:#ca60ca">:</span>axiom} <span style="color:#644a9b">Pigeon</span>(a<span style="color:#ca60ca">:</span> <span style="color:#0057ae">array&lt;int></span>)
+  <span style="font-weight:bold">requires</span> <span style="font-weight:bold">forall</span> k {<span style="color:#ca60ca">:</span>trigger k <span style="font-weight:bold">in</span> a[<span style="color:#ca60ca">..</span>]} <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> k <span style="color:#ca60ca">&lt;</span> a.Length
+                                             <span style="color:#ca60ca">==></span> k <span style="font-weight:bold">in</span> a[<span style="color:#ca60ca">..</span>]
+  <span style="font-weight:bold">ensures</span> a.Length <span style="color:#ca60ca">!</span><span style="font-weight:bold">in</span> a[<span style="color:#ca60ca">..</span>]
+
+<span style="color:#898887">// "Sequence" pigeon axiom:</span>
+<span style="color:#898887">// input is a sequence,</span>
+<span style="color:#898887">// ensures involves sequence.</span>
+
+<span style="font-weight:bold">lemma</span> {<span style="color:#ca60ca">:</span>axiom} <span style="color:#644a9b">PigeonS</span>(s<span style="color:#ca60ca">:</span> <span style="color:#0057ae">seq&lt;int></span>)
+  <span style="font-weight:bold">requires</span> <span style="font-weight:bold">forall</span> k {<span style="color:#ca60ca">:</span>trigger k <span style="font-weight:bold">in</span> s} <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> k <span style="color:#ca60ca">&lt;</span> |s| <span style="color:#ca60ca">==></span> k <span style="font-weight:bold">in</span> s
+  <span style="font-weight:bold">ensures</span> <span style="color:#ca60ca">!</span>(|s| <span style="font-weight:bold">in</span> s)
+
+<span style="color:#898887">// "Array" pigeon axiom:</span>
+<span style="color:#898887">// input is an array,</span>
+<span style="color:#898887">// ensures involves array.</span>
+
+<span style="color:#898887">// Getting a trigger requires to define a "Find"</span>
+<span style="color:#898887">// function to limit the search space:</span>
+
+<span style="font-weight:bold">ghost</span> <span style="font-weight:bold">function</span> <span style="color:#644a9b">Find</span>(a<span style="color:#ca60ca">:</span> <span style="color:#0057ae">array&lt;int></span>, k<span style="color:#ca60ca">:</span> <span style="color:#0057ae">int</span>) <span style="color:#ca60ca">:</span> <span style="color:#0057ae">int</span>
+  <span style="font-weight:bold">reads</span> a
+  <span style="font-weight:bold">requires</span> <span style="font-weight:bold">exists</span> index <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> index <span style="color:#ca60ca">&lt;</span> a.Length
+                           <span style="color:#ca60ca">&amp;&amp;</span> a[index] <span style="color:#ca60ca">==</span> k
+  <span style="font-weight:bold">ensures</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> <span style="color:#644a9b">Find</span>(a, k) <span style="color:#ca60ca">&lt;</span> a.Length
+          <span style="color:#ca60ca">&amp;&amp;</span> a[<span style="color:#644a9b">Find</span>(a, k)] <span style="color:#ca60ca">==</span> k
+{
+  <span style="font-weight:bold">var</span> index <span style="color:#ca60ca">:</span>| <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> index <span style="color:#ca60ca">&lt;</span> a.Length <span style="color:#ca60ca">&amp;&amp;</span> a[index] <span style="color:#ca60ca">==</span> k;
+  index
+}
+
+<span style="font-weight:bold">lemma</span> {<span style="color:#ca60ca">:</span>axiom} <span style="color:#644a9b">PigeonA</span>(a<span style="color:#ca60ca">:</span> <span style="color:#0057ae">array&lt;int></span>)
+  <span style="font-weight:bold">requires</span> <span style="font-weight:bold">forall</span> k {<span style="color:#ca60ca">:</span>trigger <span style="color:#644a9b">Find</span>(a, k)} <span style="color:#ca60ca">::</span>
+             <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> k <span style="color:#ca60ca">&lt;</span> a.Length <span style="color:#ca60ca">==></span>
+               <span style="font-weight:bold">exists</span> index {<span style="color:#ca60ca">:</span>trigger a[index]}
+                 <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> index <span style="color:#ca60ca">&lt;</span> a.Length
+                    <span style="color:#ca60ca">&amp;&amp;</span> a[index] <span style="color:#ca60ca">==</span> k
+  <span style="font-weight:bold">ensures</span> <span style="font-weight:bold">forall</span> index {<span style="color:#ca60ca">:</span>trigger a[index]} <span style="color:#ca60ca">::</span>
+            <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> index <span style="color:#ca60ca">&lt;</span> a.Length
+            <span style="color:#ca60ca">==></span> a[index] <span style="color:#ca60ca">!=</span> a.Length
+
+<span style="font-weight:bold">method</span> <span style="color:#644a9b">swap</span>(a<span style="color:#ca60ca">:</span> <span style="color:#0057ae">array&lt;int></span>, i<span style="color:#ca60ca">:</span> <span style="color:#0057ae">int</span>, j<span style="color:#ca60ca">:</span> <span style="color:#0057ae">int</span>)
+  <span style="font-weight:bold">requires</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> i <span style="color:#ca60ca">&lt;</span> a.Length <span style="color:#ca60ca">&amp;&amp;</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> j <span style="color:#ca60ca">&lt;</span> a.Length
+  <span style="font-weight:bold">modifies</span> a
+  <span style="font-weight:bold">ensures</span> a[i] <span style="color:#ca60ca">==</span> <span style="font-weight:bold">old</span>(a[j]) <span style="color:#ca60ca">&amp;&amp;</span> a[j] <span style="color:#ca60ca">==</span> <span style="font-weight:bold">old</span>(a[i])
+  <span style="font-weight:bold">ensures</span> <span style="font-weight:bold">forall</span> k <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> k <span style="color:#ca60ca">&lt;</span> a.Length <span style="color:#ca60ca">&amp;&amp;</span> k <span style="color:#ca60ca">!=</span> i <span style="color:#ca60ca">&amp;&amp;</span> k <span style="color:#ca60ca">!=</span> j
+                      <span style="color:#ca60ca">==></span> a[k] <span style="color:#ca60ca">==</span> <span style="font-weight:bold">old</span>(a[k])
+  <span style="font-weight:bold">ensures</span> <span style="color:#0057ae">multiset</span>(a[<span style="color:#ca60ca">..</span>]) <span style="color:#ca60ca">==</span> <span style="color:#0057ae">multiset</span>(<span style="font-weight:bold">old</span>(a[<span style="color:#ca60ca">..</span>]))
+{
+  <span style="font-weight:bold">var</span> tmp <span style="color:#ca60ca">:=</span> a[i];
+  a[i] <span style="color:#ca60ca">:=</span> a[j];
+  a[j] <span style="color:#ca60ca">:=</span> tmp;
+}
+
+<span style="font-weight:bold">ghost</span> <span style="font-weight:bold">function</span> <span style="color:#644a9b">Misplaced</span>(a<span style="color:#ca60ca">:</span> <span style="color:#0057ae">array&lt;int></span>)<span style="color:#ca60ca">:</span> <span style="color:#0057ae">set&lt;int></span>
+  <span style="font-weight:bold">reads</span> a
+{
+  <span style="color:#0057ae">set</span> i | <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> i <span style="color:#ca60ca">&lt;</span> a.Length <span style="color:#ca60ca">&amp;&amp;</span> a[i] <span style="color:#ca60ca">!=</span> i
+}
+
+
+<span style="font-weight:bold">method</span> <span style="color:#644a9b">mex2</span>(a<span style="color:#ca60ca">:</span> <span style="color:#0057ae">array&lt;int></span>) <span style="font-weight:bold">returns</span> (mex<span style="color:#ca60ca">:</span> <span style="color:#0057ae">int</span>)
+  <span style="font-weight:bold">modifies</span> a
+  <span style="font-weight:bold">ensures</span> <span style="color:#0057ae">multiset</span>(a[<span style="color:#ca60ca">..</span>]) <span style="color:#ca60ca">==</span> <span style="color:#0057ae">multiset</span>(<span style="font-weight:bold">old</span>(a[<span style="color:#ca60ca">..</span>]))
+  <span style="font-weight:bold">ensures</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> mex <span style="color:#ca60ca">&lt;=</span> a.Length
+  <span style="font-weight:bold">ensures</span> mex <span style="color:#ca60ca">!</span><span style="font-weight:bold">in</span> a[<span style="color:#ca60ca">..</span>]
+  <span style="font-weight:bold">ensures</span> <span style="font-weight:bold">forall</span> index <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> index <span style="color:#ca60ca">&lt;</span> a.Length <span style="color:#ca60ca">==></span> a[index] <span style="color:#ca60ca">!=</span> mex
+  <span style="font-weight:bold">ensures</span> <span style="font-weight:bold">forall</span> val <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> val <span style="color:#ca60ca">&lt;</span> mex <span style="color:#ca60ca">==></span> val <span style="font-weight:bold">in</span> a[<span style="color:#ca60ca">..</span>]
+{
+  <span style="font-weight:bold">var</span> i <span style="color:#ca60ca">:=</span> <span style="color:#b08000">0</span>;
+  <span style="font-weight:bold">while</span> i <span style="color:#ca60ca">&lt;</span> a.Length
+    <span style="font-weight:bold">invariant</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> i <span style="color:#ca60ca">&lt;=</span> a.Length
+    <span style="font-weight:bold">invariant</span> <span style="color:#0057ae">multiset</span>(a[<span style="color:#ca60ca">..</span>]) <span style="color:#ca60ca">==</span> <span style="color:#0057ae">multiset</span>(<span style="font-weight:bold">old</span>(a[<span style="color:#ca60ca">..</span>]))
+    <span style="font-weight:bold">invariant</span> <span style="font-weight:bold">forall</span> j <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> j <span style="color:#ca60ca">&lt;</span> i <span style="color:#ca60ca">&amp;&amp;</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> a[j] <span style="color:#ca60ca">&lt;</span> a.Length
+                          <span style="color:#ca60ca">==></span> a[a[j]] <span style="color:#ca60ca">==</span> a[j]
+    <span style="font-weight:bold">decreases</span> a.Length <span style="color:#ca60ca">-</span> i, <span style="color:#644a9b">Misplaced</span>(a)
+  {
+    <span style="font-weight:bold">if</span> (a[i] <span style="color:#ca60ca">&lt;</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">||</span> a[i] <span style="color:#ca60ca">>=</span> a.Length <span style="color:#ca60ca">||</span> a[a[i]] <span style="color:#ca60ca">==</span> a[i]) {
+      i <span style="color:#ca60ca">:=</span> i <span style="color:#ca60ca">+</span> <span style="color:#b08000">1</span>;
+    } <span style="font-weight:bold">else</span> <span style="font-weight:bold">if</span> (a[i] <span style="color:#ca60ca">&lt;</span> i) {
+      <span style="color:#644a9b">swap</span>(a, i, a[i]);
+      i <span style="color:#ca60ca">:=</span> i <span style="color:#ca60ca">+</span> <span style="color:#b08000">1</span>;
+    } <span style="font-weight:bold">else</span> {
+      <span style="font-weight:bold">assert</span> a[i] <span style="font-weight:bold">in</span> <span style="color:#644a9b">Misplaced</span>(a);
+      <span style="color:#644a9b">swap</span>(a, i, a[i]);
+    }
+  }
+  i <span style="color:#ca60ca">:=</span> <span style="color:#b08000">0</span>;
+  <span style="font-weight:bold">while</span> i <span style="color:#ca60ca">&lt;</span> a.Length
+    <span style="font-weight:bold">invariant</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> i <span style="color:#ca60ca">&lt;=</span> a.Length
+    <span style="font-weight:bold">invariant</span> <span style="font-weight:bold">forall</span> j <span style="color:#ca60ca">::</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">&lt;=</span> j <span style="color:#ca60ca">&lt;</span> i <span style="color:#ca60ca">==></span> j <span style="font-weight:bold">in</span> a[<span style="color:#ca60ca">..</span>]
+  {
+    <span style="font-weight:bold">if</span> a[i] <span style="color:#ca60ca">!=</span> i {
+      mex <span style="color:#ca60ca">:=</span> i;
+      <span style="font-weight:bold">return</span>;
+    }
+    i <span style="color:#ca60ca">:=</span> i <span style="color:#ca60ca">+</span> <span style="color:#b08000">1</span>;
+  }
+  <span style="color:#644a9b">Pigeon</span>(a);
+  mex <span style="color:#ca60ca">:=</span> a.Length;
+}
+</pre></body></html>

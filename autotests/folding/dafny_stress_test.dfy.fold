@@ -1,0 +1,135 @@
+<beginfold id='1'>/*</beginfold id='1'>
+Dafny Syntax Highlighter Stress Test
+Compile with
+dafny verify dafny_stress_test.dfy 
+<endfold id='1'>*/</endfold id='1'>
+
+<beginfold id='1'>/*</beginfold id='1'> Following https://invent.kde.org/frameworks/syntax-highlighting#licensing   <endfold id='1'>*/</endfold id='1'>
+<beginfold id='1'>/*</beginfold id='1'> SPDX-FileCopyrightText: 2026 Clément Aubert <clement.aubert@math.cnrs.fr>   <endfold id='1'>*/</endfold id='1'>
+<beginfold id='1'>/*</beginfold id='1'> SPDX-License-Identifier: BSD-3-Clause                                       <endfold id='1'>*/</endfold id='1'>
+
+<beginfold id='1'>/*</beginfold id='1'> Testing comments. <endfold id='1'>*/</endfold id='1'>
+
+<beginfold id='1'>/*</beginfold id='1'> This is a documentation comment, with <beginfold id='1'>/*</beginfold id='1'> nested comment <endfold id='1'>*/</endfold id='1'>,
+    a "string" and a few keywords: lemma, requires, forall.
+    We can also have in-line comments //, stars *  and parenthesis (()).
+<endfold id='1'>*/</endfold id='1'>
+
+<beginfold id='1'>/*</beginfold id='1'> String literal w/ escapes. <endfold id='1'>*/</endfold id='1'>
+
+method Test()<beginfold id='2'>{</beginfold id='2'>
+  var s1 :=  "String with \"nested quotes\", 'single quotes', \' escape \\, /* comments */";
+<endfold id='2'>}</endfold id='2'>
+
+// The rest of this file comes from
+// https://aubert.info/teaching/2026/fall/csci8320/
+// and is a solution to the  VerifyThis! 2025 challenge, 
+// presented at
+// https://verifythis.github.io/onsite/archive/2025/challenges/verifyThis2025-Challenge-1.pdf
+
+
+// "Mixed" pigeon axiom:
+// input is an array,
+// ensures involves sequence.
+
+lemma <beginfold id='2'>{</beginfold id='2'>:axiom<endfold id='2'>}</endfold id='2'> Pigeon(a: array<int>)
+  requires forall k <beginfold id='2'>{</beginfold id='2'>:trigger k in a[..]<endfold id='2'>}</endfold id='2'> :: 0 <= k < a.Length
+                                             ==> k in a[..]
+  ensures a.Length !in a[..]
+
+// "Sequence" pigeon axiom:
+// input is a sequence,
+// ensures involves sequence.
+
+lemma <beginfold id='2'>{</beginfold id='2'>:axiom<endfold id='2'>}</endfold id='2'> PigeonS(s: seq<int>)
+  requires forall k <beginfold id='2'>{</beginfold id='2'>:trigger k in s<endfold id='2'>}</endfold id='2'> :: 0 <= k < |s| ==> k in s
+  ensures !(|s| in s)
+
+// "Array" pigeon axiom:
+// input is an array,
+// ensures involves array.
+
+// Getting a trigger requires to define a "Find"
+// function to limit the search space:
+
+ghost function Find(a: array<int>, k: int) : int
+  reads a
+  requires exists index :: 0 <= index < a.Length
+                           && a[index] == k
+  ensures 0 <= Find(a, k) < a.Length
+          && a[Find(a, k)] == k
+<beginfold id='2'>{</beginfold id='2'>
+  var index :| 0 <= index < a.Length && a[index] == k;
+  index
+<endfold id='2'>}</endfold id='2'>
+
+lemma <beginfold id='2'>{</beginfold id='2'>:axiom<endfold id='2'>}</endfold id='2'> PigeonA(a: array<int>)
+  requires forall k <beginfold id='2'>{</beginfold id='2'>:trigger Find(a, k)<endfold id='2'>}</endfold id='2'> ::
+             0 <= k < a.Length ==>
+               exists index <beginfold id='2'>{</beginfold id='2'>:trigger a[index]<endfold id='2'>}</endfold id='2'>
+                 :: 0 <= index < a.Length
+                    && a[index] == k
+  ensures forall index <beginfold id='2'>{</beginfold id='2'>:trigger a[index]<endfold id='2'>}</endfold id='2'> ::
+            0 <= index < a.Length
+            ==> a[index] != a.Length
+
+method swap(a: array<int>, i: int, j: int)
+  requires 0 <= i < a.Length && 0 <= j < a.Length
+  modifies a
+  ensures a[i] == old(a[j]) && a[j] == old(a[i])
+  ensures forall k :: 0 <= k < a.Length && k != i && k != j
+                      ==> a[k] == old(a[k])
+  ensures multiset(a[..]) == multiset(old(a[..]))
+<beginfold id='2'>{</beginfold id='2'>
+  var tmp := a[i];
+  a[i] := a[j];
+  a[j] := tmp;
+<endfold id='2'>}</endfold id='2'>
+
+ghost function Misplaced(a: array<int>): set<int>
+  reads a
+<beginfold id='2'>{</beginfold id='2'>
+  set i | 0 <= i < a.Length && a[i] != i
+<endfold id='2'>}</endfold id='2'>
+
+
+method mex2(a: array<int>) returns (mex: int)
+  modifies a
+  ensures multiset(a[..]) == multiset(old(a[..]))
+  ensures 0 <= mex <= a.Length
+  ensures mex !in a[..]
+  ensures forall index :: 0 <= index < a.Length ==> a[index] != mex
+  ensures forall val :: 0 <= val < mex ==> val in a[..]
+<beginfold id='2'>{</beginfold id='2'>
+  var i := 0;
+  while i < a.Length
+    invariant 0 <= i <= a.Length
+    invariant multiset(a[..]) == multiset(old(a[..]))
+    invariant forall j :: 0 <= j < i && 0 <= a[j] < a.Length
+                          ==> a[a[j]] == a[j]
+    decreases a.Length - i, Misplaced(a)
+  <beginfold id='2'>{</beginfold id='2'>
+    if (a[i] < 0 || a[i] >= a.Length || a[a[i]] == a[i]) <beginfold id='2'>{</beginfold id='2'>
+      i := i + 1;
+    <endfold id='2'>}</endfold id='2'> else if (a[i] < i) <beginfold id='2'>{</beginfold id='2'>
+      swap(a, i, a[i]);
+      i := i + 1;
+    <endfold id='2'>}</endfold id='2'> else <beginfold id='2'>{</beginfold id='2'>
+      assert a[i] in Misplaced(a);
+      swap(a, i, a[i]);
+    <endfold id='2'>}</endfold id='2'>
+  <endfold id='2'>}</endfold id='2'>
+  i := 0;
+  while i < a.Length
+    invariant 0 <= i <= a.Length
+    invariant forall j :: 0 <= j < i ==> j in a[..]
+  <beginfold id='2'>{</beginfold id='2'>
+    if a[i] != i <beginfold id='2'>{</beginfold id='2'>
+      mex := i;
+      return;
+    <endfold id='2'>}</endfold id='2'>
+    i := i + 1;
+  <endfold id='2'>}</endfold id='2'>
+  Pigeon(a);
+  mex := a.Length;
+<endfold id='2'>}</endfold id='2'>

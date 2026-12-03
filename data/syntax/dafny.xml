@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  KDE XML syntax definition for Dafny.
+  Converted from https://github.com/tvi/sublime-dafny/blob/master/Dafny.tmLanguage
+  released under BSD-3-Clause license by Tomas Virgl, further
+  tweaked by Clément Aubert to fit the Syntax Highlighting Engine requirements.
+-->
+
+<language name="Dafny" section="Sources" version="1" kateversion="5.0"
+  alternativeNames="dafny"
+  extensions="*.dfy" mimetype="text/x-dafny"
+  author="Clément Aubert (clement.aubert@math.cnrs.fr) from original files by Tomas Virgl"
+  license="BSD-3-Clause">
+
+  <highlighting>
+
+    <list name="keywords">
+      <item>abstract</item>
+      <item>allocated</item>
+      <item>as</item>
+      <item>assert</item>
+      <item>assume</item>
+      <item>break</item>
+      <item>by</item>
+      <item>calc</item>
+      <item>case</item>
+      <item>class</item>
+      <item>codatatype</item>
+      <item>const</item>
+      <item>constructor</item>
+      <item>continue</item>
+      <item>datatype</item>
+      <item>else</item>
+      <item>exists</item>
+      <item>expect</item>
+      <item>export</item>
+      <item>extends</item>
+      <item>false</item>
+      <item>for</item>
+      <item>forall</item>
+      <item>fresh</item>
+      <item>function</item>
+      <item>ghost</item>
+      <item>greatest</item>
+      <item>if</item>
+      <item>import</item>
+      <item>in</item>
+      <item>include</item>
+      <item>is</item>
+      <item>iterator</item>
+      <item>label</item>
+      <item>least</item>
+      <item>lemma</item>
+      <item>match</item>
+      <item>method</item>
+      <item>modify</item>
+      <item>module</item>
+      <item>nameonly</item>
+      <item>new</item>
+      <item>newtype</item>
+      <item>null</item>
+      <item>old</item>
+      <item>older</item>
+      <item>opaque</item>
+      <item>opened</item>
+      <item>predicate</item>
+      <item>print</item>
+      <item>provides</item>
+      <item>refines</item>
+      <item>return</item>
+      <item>returns</item>
+      <item>reveal</item>
+      <item>reveals</item>
+      <item>static</item>
+      <item>then</item>
+      <item>this</item>
+      <item>trait</item>
+      <item>true</item>
+      <item>twostate</item>
+      <item>type</item>
+      <item>unchanged</item>
+      <item>var</item>
+      <item>while</item>
+      <item>witness</item>
+      <item>yield</item>
+      <item>yields</item>
+    </list>
+
+    <list name="verification">
+      <item>decreases</item>
+      <item>ensures</item>
+      <item>free</item>
+      <item>invariant</item>
+      <item>modifies</item>
+      <item>reads</item>
+      <item>requires</item>
+    </list>
+
+    <list name="types">
+      <item>array</item>
+      <item>bool</item>
+      <item>char</item>
+      <item>fp64</item>
+      <item>imap</item>
+      <item>int</item>
+      <item>iset</item>
+      <item>map</item>
+      <item>multiset</item>
+      <item>nat</item>
+      <item>object</item>
+      <item>ORDINAL</item>
+      <item>real</item>
+      <item>seq</item>
+      <item>set</item>
+      <item>string</item>
+    </list>
+
+    <contexts>
+
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <!-- Comments -->
+        <Detect2Chars attribute="Comment" context="LineComment" char="/" char1="/" />
+        <Detect2Chars attribute="Comment" context="BlockComment" char="/" char1="*"
+          beginRegion="Comment" />
+
+        <!-- Parameterised built-in types: bv8, bv32, array2, array3, array?, object? -->
+        <RegExpr attribute="Data Type" context="#stay"
+          String="\b(?:bv(?:0|[1-9][0-9]*)|array(?:[2-9]|[1-9][0-9]+)?|object)\??(?![\w'])" />
+
+        <!-- Keywords, verification clauses and types -->
+        <keyword attribute="Verification" context="#stay" String="verification" />
+        <keyword attribute="Keyword" context="#stay" String="keywords" />
+        <keyword attribute="Data Type" context="#stay" String="types" />
+
+        <!-- Generic type arguments, e.g. seq&lt;int&gt;, Foo&lt;T, U&gt; -->
+        <RegExpr attribute="Data Type" context="#stay" String="&lt;[A-Za-z_][\w,\s&lt;&gt;.?]*&gt;" />
+
+        <!-- Function / method names (identifier directly followed by an opening parenthesis) -->
+        <RegExpr attribute="Function" context="#stay" String="\b[A-Za-z_][\w']*(?=\s*\()" />
+
+        <!-- Literals -->
+        <RegExpr attribute="Hex" context="#stay" String="\b0x[0-9a-fA-F_]+\b" />
+        <RegExpr attribute="Float" context="#stay" String="\b[0-9][0-9_]*\.[0-9][0-9_]*\b" />
+        <RegExpr attribute="Decimal" context="#stay" String="\b[0-9][0-9_]*\b" />
+        <DetectChar attribute="String" context="String" char="&quot;" />
+        <RegExpr attribute="Char" context="#stay" String="'(?:[^'\\]|\\.)'" />
+
+        <!-- Regions / folding -->
+        <DetectChar attribute="Symbol" context="#stay" char="{" beginRegion="Brace" />
+        <DetectChar attribute="Symbol" context="#stay" char="}" endRegion="Brace" />
+
+        <!-- Operators (longest first) -->
+        <StringDetect attribute="Operator" context="#stay" String="&lt;==&gt;" />
+        <StringDetect attribute="Operator" context="#stay" String="==&gt;" />
+        <StringDetect attribute="Operator" context="#stay" String="&lt;==" />
+        <StringDetect attribute="Operator" context="#stay" String="::" />
+        <StringDetect attribute="Operator" context="#stay" String=":=" />
+        <StringDetect attribute="Operator" context="#stay" String="==" />
+        <StringDetect attribute="Operator" context="#stay" String="!=" />
+        <StringDetect attribute="Operator" context="#stay" String="&lt;=" />
+        <StringDetect attribute="Operator" context="#stay" String="&gt;=" />
+        <StringDetect attribute="Operator" context="#stay" String="&amp;&amp;" />
+        <StringDetect attribute="Operator" context="#stay" String="||" />
+        <StringDetect attribute="Operator" context="#stay" String=".." />
+        <AnyChar attribute="Operator" context="#stay" String="&lt;&gt;!+-*/%?:" />
+
+        <!-- Statement terminator -->
+        <DetectChar attribute="Symbol" context="#stay" char=";" />
+      </context>
+
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop">
+        <IncludeRules context="##Comments" />
+      </context>
+
+      <context name="BlockComment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="BlockComment" char="/" char1="*"
+          beginRegion="Comment" />
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/" endRegion="Comment" />
+        <IncludeRules context="##Comments" />
+      </context>
+
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <RegExpr attribute="String Char" context="#stay" String="\\." />
+        <DetectChar attribute="String" context="#pop" char="&quot;" />
+      </context>
+
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false" />
+      <itemData name="Keyword" defStyleNum="dsKeyword" spellChecking="false" />
+      <itemData name="Verification" defStyleNum="dsControlFlow" spellChecking="false" />
+      <itemData name="Data Type" defStyleNum="dsDataType" spellChecking="false" />
+      <itemData name="Function" defStyleNum="dsFunction" spellChecking="false" />
+      <itemData name="Decimal" defStyleNum="dsDecVal" spellChecking="false" />
+      <itemData name="Hex" defStyleNum="dsBaseN" spellChecking="false" />
+      <itemData name="Float" defStyleNum="dsFloat" spellChecking="false" />
+      <itemData name="Char" defStyleNum="dsChar" spellChecking="false" />
+      <itemData name="String" defStyleNum="dsString" />
+      <itemData name="String Char" defStyleNum="dsSpecialChar" spellChecking="false" />
+      <itemData name="Comment" defStyleNum="dsComment" />
+      <itemData name="Operator" defStyleNum="dsOperator" spellChecking="false" />
+      <itemData name="Symbol" defStyleNum="dsNormal" spellChecking="false" />
+    </itemDatas>
+
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="//" />
+      <comment name="multiLine" start="/*" end="*/" region="Comment" />
+    </comments>
+    <keywords casesensitive="1" />
+  </general>
+
+</language>

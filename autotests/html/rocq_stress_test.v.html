@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<title>rocq_stress_test.v</title>
+<meta name="generator" content="KF5::SyntaxHighlighting - Definition (Rocq) - Theme (Breeze Light)"/>
+</head><body style="background-color:#ffffff;color:#1f1c1b"><pre>
+<span style="color:#898887">(* ==========================================================================</span>
+<span style="color:#898887">Rocq Syntax Highlighter Stress Test</span>
+<span style="color:#898887">Compile with</span>
+<span style="color:#898887">rocq compile -Q . "" rocq_stress_test.v</span>
+<span style="color:#898887">========================================================================== *)</span>
+
+<span style="color:#898887">(* Following https://invent.kde.org/frameworks/syntax-highlighting#licensing                  *)</span>
+<span style="color:#898887">(* SPDX-FileCopyrightText: 2026 Clément Aubert &lt;clement.aubert@math.cnrs.fr> and Deivid Vale  *)</span>
+<span style="color:#898887">(* SPDX-License-Identifier: MIT                                                               *)</span>
+
+<span style="color:#898887">(* Testing comments. *)</span>
+
+<span style="color:#898887">(** This is a documentation comment, with (* nested comment *),</span>
+<span style="color:#898887">    a "string" and a few keywords: Module, Inductive, Definition.</span>
+<span style="color:#898887">    We can also have stars ( * ) and parenthesis (()).</span>
+<span style="color:#898887">    *)</span>
+
+<span style="color:#898887">(* String literal w/ escapes. *)</span>
+
+<span style="font-weight:bold">From</span> Stdlib <span style="font-weight:bold">Require</span> <span style="font-weight:bold">Import</span> String. <span style="color:#898887">(* Strings support *)</span>
+
+<span style="font-weight:bold">Definition</span> <span style="color:#644a9b">stress_string</span> : <span style="color:#0057ae">string</span> <span style="color:#ca60ca">:=</span>
+  <span style="color:#bf0303">"String with </span><span style="color:#3daee9">""</span><span style="color:#bf0303">nested quotes</span><span style="color:#3daee9">""</span><span style="color:#bf0303">,  %s formatting characters, 'single quotes', \' escape \\. (* simulation *)"</span>.
+
+<span style="color:#898887">(* Testing unicode support. *)</span>
+
+<span style="font-weight:bold">Definition</span> α <span style="color:#ca60ca">:=</span> <span style="color:#b08000">0</span>.
+
+<span style="font-weight:bold">Notation</span> <span style="color:#bf0303">"x ⊕ y"</span> <span style="color:#ca60ca">:=</span> (x + y) (<span style="font-weight:bold">at</span> level <span style="color:#b08000">50</span>).
+<span style="font-weight:bold">Definition</span> <span style="color:#644a9b">test</span> <span style="color:#ca60ca">:=</span> <span style="color:#b08000">1</span> ⊕ <span style="color:#b08000">2</span>.
+
+Reserved <span style="font-weight:bold">Notation</span> <span style="color:#bf0303">"A ⊧ B ⤳ C"</span> (<span style="font-weight:bold">at</span> level <span style="color:#b08000">80</span>, B <span style="font-weight:bold">at</span> next level).
+
+<span style="color:#898887">(* Testing lists *)</span>
+
+<span style="font-weight:bold">Require</span> <span style="font-weight:bold">Import</span> Stdlib.Lists.List.
+
+<span style="font-weight:bold">Section</span> TestingList.
+  <span style="font-weight:bold">Context</span> {A : <span style="color:#0057ae">Type</span>} (compare : A <span style="color:#ca60ca">-></span> A <span style="color:#ca60ca">-></span> <span style="color:#0057ae">bool</span>).
+
+  <span style="font-weight:bold">Variable</span> (default_val : A).
+
+  <span style="font-weight:bold">Fixpoint</span> <span style="color:#644a9b">deep_nested_match</span> (depth : <span style="color:#0057ae">nat</span>) (l : <span style="color:#0057ae">list</span> A) : A <span style="color:#ca60ca">:=</span>
+    <span style="font-weight:bold">match</span> depth <span style="font-weight:bold">with</span>
+    <span style="color:#ca60ca">|</span> <span style="color:#aa5500">O</span> <span style="color:#ca60ca">=></span> <span style="font-weight:bold">match</span> l <span style="font-weight:bold">with</span>
+           <span style="color:#ca60ca">|</span> <span style="color:#aa5500">nil</span> <span style="color:#ca60ca">=></span> default_val
+           <span style="color:#ca60ca">|</span> x <span style="color:#ca60ca">::</span> _ <span style="color:#ca60ca">=></span> x  <span style="color:#898887">(* Comment inside pattern matching *)</span>
+           <span style="font-weight:bold">end</span>
+    <span style="color:#ca60ca">|</span> <span style="color:#aa5500">S</span> n <span style="color:#ca60ca">=></span>
+        <span style="font-weight:bold">let</span> '(_, value) <span style="color:#ca60ca">:=</span> (n, deep_nested_match n l) <span style="font-weight:bold">in</span>
+        value
+    <span style="font-weight:bold">end</span>.
+<span style="font-weight:bold">End</span> TestingList.
+
+<span style="color:#898887">(* Simple proof block. *)</span>
+
+<span style="font-weight:bold">Lemma</span> <span style="color:#644a9b">prop</span> : <span style="font-weight:bold">forall</span> (P Q : <span style="color:#0057ae">Prop</span>), P <span style="color:#ca60ca">-></span> Q <span style="color:#ca60ca">-></span> P /\ Q.
+<span style="font-weight:bold">Proof</span>.
+  <span style="color:#644a9b;font-weight:bold">intros</span> P Q <span style="color:#898887">(* Comment in middle of proof. *)</span> hp hq.
+  <span style="color:#644a9b;font-weight:bold">split</span>; [<span style="color:#644a9b;font-weight:bold">exact</span> hp <span style="color:#ca60ca">|</span> <span style="color:#644a9b;font-weight:bold">exact</span> hq].
+<span style="font-weight:bold">Qed</span>.
+
+<span style="color:#898887">(* Inductions, nested comments, nested induction cases, modules, … *)</span>
+
+<span style="font-weight:bold">From</span> Stdlib <span style="font-weight:bold">Require</span> <span style="font-weight:bold">Import</span> Arith.PeanoNat Unicode.Utf8 Strings.String Lia.
+
+<span style="font-weight:bold">Module</span> Staircase.
+  <span style="font-weight:bold">Module</span> Triangular.
+    <span style="color:#898887">(** Each row adds one more cell than the row before it.</span>
+<span style="color:#898887">        (* Lexer probe: [End Triangular.] is still inside a comment. *)</span>
+<span style="color:#898887">        The outer comment continues here. *)</span>
+    <span style="font-weight:bold">Fixpoint</span> <span style="color:#644a9b">triangle</span> (n : <span style="color:#0057ae">nat</span>) : <span style="color:#0057ae">nat</span> <span style="color:#ca60ca">:=</span>
+      <span style="font-weight:bold">match</span> n <span style="font-weight:bold">with</span>
+      <span style="color:#ca60ca">|</span> <span style="color:#b08000">0</span> <span style="color:#ca60ca">=></span> <span style="color:#b08000">0</span>
+      <span style="color:#ca60ca">|</span> <span style="color:#aa5500">S</span> k <span style="color:#ca60ca">=></span> triangle k + <span style="color:#aa5500">S</span> k
+      <span style="font-weight:bold">end</span>.
+
+    <span style="font-weight:bold">Declare</span> <span style="font-weight:bold">Scope</span> triangle_scope.
+    <span style="font-weight:bold">Delimit</span> <span style="font-weight:bold">Scope</span> triangle_scope <span style="font-weight:bold">with</span> tri.
+    <span style="font-weight:bold">Notation</span> <span style="color:#bf0303">"'△' n"</span> <span style="color:#ca60ca">:=</span> (triangle n)
+      (<span style="font-weight:bold">at</span> level <span style="color:#b08000">35</span>, <span style="color:#aa5500">right</span> associativity) : triangle_scope.
+    <span style="font-weight:bold">Local</span> <span style="font-weight:bold">Open</span> <span style="font-weight:bold">Scope</span> triangle_scope.
+
+    <span style="font-weight:bold">Inductive</span> <span style="color:#0057ae">Rows</span> : <span style="color:#0057ae">nat</span> → <span style="color:#0057ae">nat</span> → <span style="color:#0057ae">Prop</span> <span style="color:#ca60ca">:=</span>
+    <span style="color:#ca60ca">|</span> empty_rows : Rows <span style="color:#b08000">0</span> <span style="color:#b08000">0</span>
+    <span style="color:#ca60ca">|</span> add_row : ∀ n cells, Rows n cells → Rows (<span style="color:#aa5500">S</span> n) (cells + <span style="color:#aa5500">S</span> n).
+
+    <span style="font-weight:bold">Section</span> Graph.
+      <span style="font-weight:bold">Theorem</span> <span style="color:#644a9b">rows_spec</span> : ∀ n cells, Rows n cells ↔ cells = △ n.
+      <span style="font-weight:bold">Proof</span>.
+        <span style="color:#644a9b;font-weight:bold">intros</span> n cells. <span style="color:#644a9b;font-weight:bold">split</span>.
+        - <span style="color:#644a9b;font-weight:bold">intro</span> derivation.
+          <span style="color:#644a9b;font-weight:bold">induction</span> derivation <span style="font-weight:bold">as</span> [<span style="color:#ca60ca">|</span> k c previous IH].
+          + <span style="color:#644a9b;font-weight:bold">reflexivity</span>.
+          + cbn [triangle]. now <span style="color:#644a9b;font-weight:bold">rewrite</span> IH.
+        - <span style="color:#644a9b;font-weight:bold">intro</span> H. <span style="color:#644a9b;font-weight:bold">subst</span> cells.
+          <span style="color:#644a9b;font-weight:bold">induction</span> n <span style="font-weight:bold">as</span> [<span style="color:#ca60ca">|</span> k IH].
+          + <span style="color:#644a9b;font-weight:bold">exact</span> empty_rows.
+          + cbn [triangle]. now <span style="color:#644a9b;font-weight:bold">apply</span> add_row.
+      <span style="font-weight:bold">Qed</span>.
+    <span style="font-weight:bold">End</span> Graph.
+
+    <span style="font-weight:bold">Module</span> Identities.
+      <span style="font-weight:bold">Theorem</span> <span style="color:#644a9b">twice_triangle</span> : ∀ n, <span style="color:#b08000">2</span> * (△ n) = n * <span style="color:#aa5500">S</span> n.
+      <span style="font-weight:bold">Proof</span>.
+        <span style="color:#644a9b;font-weight:bold">intro</span> n. <span style="color:#644a9b;font-weight:bold">induction</span> n <span style="font-weight:bold">as</span> [<span style="color:#ca60ca">|</span> k IH].
+        - <span style="color:#644a9b;font-weight:bold">reflexivity</span>.
+        - change (<span style="color:#b08000">2</span> * (triangle k + <span style="color:#aa5500">S</span> k) = <span style="color:#aa5500">S</span> k * <span style="color:#aa5500">S</span> (<span style="color:#aa5500">S</span> k)).
+          nia.
+      <span style="font-weight:bold">Qed</span>.
+
+      <span style="font-weight:bold">Theorem</span> <span style="color:#644a9b">split_triangle</span> : ∀ m n,
+        △ (m + n) = △ m + △ n + m * n.
+      <span style="font-weight:bold">Proof</span>.
+        <span style="color:#644a9b;font-weight:bold">intros</span> m n.
+        <span style="color:#644a9b;font-weight:bold">pose</span> proof (twice_triangle (m + n)) <span style="font-weight:bold">as</span> Hsum.
+        <span style="color:#644a9b;font-weight:bold">pose</span> proof (twice_triangle m) <span style="font-weight:bold">as</span> Hm.
+        <span style="color:#644a9b;font-weight:bold">pose</span> proof (twice_triangle n) <span style="font-weight:bold">as</span> Hn.
+        nia.
+      <span style="font-weight:bold">Qed</span>.
+    <span style="font-weight:bold">End</span> Identities.
+
+    <span style="font-weight:bold">Section</span> Examples.
+      <span style="font-weight:bold">Example</span> <span style="color:#644a9b">six_rows</span> : Rows <span style="color:#b08000">6</span> <span style="color:#b08000">21</span>.
+      <span style="font-weight:bold">Proof</span>.
+        <span style="color:#644a9b;font-weight:bold">apply</span> (proj2 (rows_spec <span style="color:#b08000">6</span> <span style="color:#b08000">21</span>)). <span style="color:#644a9b;font-weight:bold">reflexivity</span>.
+      <span style="font-weight:bold">Qed</span>.
+
+      <span style="color:#898887">(* The period, comment delimiters and doubled quotes are string data. *)</span>
+      <span style="font-weight:bold">Definition</span> <span style="color:#644a9b">lexer_sample</span> : <span style="color:#0057ae">string</span> <span style="color:#ca60ca">:=</span>
+        <span style="color:#bf0303">"Qed. (* still a string *) </span><span style="color:#3daee9">""</span><span style="color:#bf0303">△</span><span style="color:#3daee9">""</span><span style="color:#bf0303">"</span>%<span style="color:#0057ae">string</span>.
+    <span style="font-weight:bold">End</span> Examples.
+  <span style="font-weight:bold">End</span> Triangular.
+<span style="font-weight:bold">End</span> Staircase.
+
+</pre></body></html>

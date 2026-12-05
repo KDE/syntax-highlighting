@@ -1,0 +1,135 @@
+<Comment>(* ==========================================================================</Comment><br/>
+<Comment>Rocq Syntax Highlighter Stress Test</Comment><br/>
+<Comment>Compile with</Comment><br/>
+<Comment>rocq compile -Q . "" rocq_stress_test.v</Comment><br/>
+<Comment>========================================================================== *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* Following https://invent.kde.org/frameworks/syntax-highlighting#licensing                  *)</Comment><br/>
+<Comment>(* SPDX-FileCopyrightText: 2026 Clément Aubert <clement.aubert@math.cnrs.fr> and Deivid Vale  *)</Comment><br/>
+<Comment>(* SPDX-License-Identifier: MIT                                                               *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* Testing comments. *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(** This is a documentation comment, with (* nested comment *),</Comment><br/>
+<Comment>    a "string" and a few keywords: Module, Inductive, Definition.</Comment><br/>
+<Comment>    We can also have stars ( * ) and parenthesis (()).</Comment><br/>
+<Comment>    *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* String literal w/ escapes. *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>From</Keyword><Normal Text> Stdlib </Normal Text><Keyword>Require</Keyword><Normal Text> </Normal Text><Keyword>Import</Keyword><Normal Text> String. </Normal Text><Comment>(* Strings support *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Definition</Keyword><Normal Text> </Normal Text><Function>stress_string</Function><Normal Text> : </Normal Text><Data Type>string</Data Type><Normal Text> </Normal Text><Operator>:=</Operator><br/>
+<Normal Text>  </Normal Text><String>"String with </String><Special Char>""</Special Char><String>nested quotes</String><Special Char>""</Special Char><String>,  %s formatting characters, 'single quotes', \' escape \\. (* simulation *)"</String><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* Testing unicode support. *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Definition</Keyword><Normal Text> α </Normal Text><Operator>:=</Operator><Normal Text> </Normal Text><DecVal>0</DecVal><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Notation</Keyword><Normal Text> </Normal Text><String>"x ⊕ y"</String><Normal Text> </Normal Text><Operator>:=</Operator><Normal Text> (x + y) (</Normal Text><Control Flow>at</Control Flow><Normal Text> level </Normal Text><DecVal>50</DecVal><Normal Text>).</Normal Text><br/>
+<Keyword>Definition</Keyword><Normal Text> </Normal Text><Function>test</Function><Normal Text> </Normal Text><Operator>:=</Operator><Normal Text> </Normal Text><DecVal>1</DecVal><Normal Text> ⊕ </Normal Text><DecVal>2</DecVal><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>Reserved </Normal Text><Keyword>Notation</Keyword><Normal Text> </Normal Text><String>"A ⊧ B ⤳ C"</String><Normal Text> (</Normal Text><Control Flow>at</Control Flow><Normal Text> level </Normal Text><DecVal>80</DecVal><Normal Text>, B </Normal Text><Control Flow>at</Control Flow><Normal Text> next level).</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* Testing lists *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Require</Keyword><Normal Text> </Normal Text><Keyword>Import</Keyword><Normal Text> Stdlib.Lists.List.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Section</Keyword><Normal Text> TestingList.</Normal Text><br/>
+<Normal Text>  </Normal Text><Keyword>Context</Keyword><Normal Text> {A : </Normal Text><Data Type>Type</Data Type><Normal Text>} (compare : A </Normal Text><Operator>-></Operator><Normal Text> A </Normal Text><Operator>-></Operator><Normal Text> </Normal Text><Data Type>bool</Data Type><Normal Text>).</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>  </Normal Text><Keyword>Variable</Keyword><Normal Text> (default_val : A).</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>  </Normal Text><Keyword>Fixpoint</Keyword><Normal Text> </Normal Text><Function>deep_nested_match</Function><Normal Text> (depth : </Normal Text><Data Type>nat</Data Type><Normal Text>) (l : </Normal Text><Data Type>list</Data Type><Normal Text> A) : A </Normal Text><Operator>:=</Operator><br/>
+<Normal Text>    </Normal Text><Control Flow>match</Control Flow><Normal Text> depth </Normal Text><Control Flow>with</Control Flow><br/>
+<Normal Text>    </Normal Text><Operator>|</Operator><Normal Text> </Normal Text><Constant>O</Constant><Normal Text> </Normal Text><Operator>=></Operator><Normal Text> </Normal Text><Control Flow>match</Control Flow><Normal Text> l </Normal Text><Control Flow>with</Control Flow><br/>
+<Normal Text>           </Normal Text><Operator>|</Operator><Normal Text> </Normal Text><Constant>nil</Constant><Normal Text> </Normal Text><Operator>=></Operator><Normal Text> default_val</Normal Text><br/>
+<Normal Text>           </Normal Text><Operator>|</Operator><Normal Text> x </Normal Text><Operator>::</Operator><Normal Text> _ </Normal Text><Operator>=></Operator><Normal Text> x  </Normal Text><Comment>(* Comment inside pattern matching *)</Comment><br/>
+<Normal Text>           </Normal Text><Control Flow>end</Control Flow><br/>
+<Normal Text>    </Normal Text><Operator>|</Operator><Normal Text> </Normal Text><Constant>S</Constant><Normal Text> n </Normal Text><Operator>=></Operator><br/>
+<Normal Text>        </Normal Text><Control Flow>let</Control Flow><Normal Text> '(_, value) </Normal Text><Operator>:=</Operator><Normal Text> (n, deep_nested_match n l) </Normal Text><Control Flow>in</Control Flow><br/>
+<Normal Text>        value</Normal Text><br/>
+<Normal Text>    </Normal Text><Control Flow>end</Control Flow><Normal Text>.</Normal Text><br/>
+<Keyword>End</Keyword><Normal Text> TestingList.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* Simple proof block. *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Lemma</Keyword><Normal Text> </Normal Text><Function>prop</Function><Normal Text> : </Normal Text><Control Flow>forall</Control Flow><Normal Text> (P Q : </Normal Text><Data Type>Prop</Data Type><Normal Text>), P </Normal Text><Operator>-></Operator><Normal Text> Q </Normal Text><Operator>-></Operator><Normal Text> P /\ Q.</Normal Text><br/>
+<Keyword>Proof</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>  </Normal Text><Built-in>intros</Built-in><Normal Text> P Q </Normal Text><Comment>(* Comment in middle of proof. *)</Comment><Normal Text> hp hq.</Normal Text><br/>
+<Normal Text>  </Normal Text><Built-in>split</Built-in><Normal Text>; [</Normal Text><Built-in>exact</Built-in><Normal Text> hp </Normal Text><Operator>|</Operator><Normal Text> </Normal Text><Built-in>exact</Built-in><Normal Text> hq].</Normal Text><br/>
+<Keyword>Qed</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Comment>(* Inductions, nested comments, nested induction cases, modules, … *)</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>From</Keyword><Normal Text> Stdlib </Normal Text><Keyword>Require</Keyword><Normal Text> </Normal Text><Keyword>Import</Keyword><Normal Text> Arith.PeanoNat Unicode.Utf8 Strings.String Lia.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>Module</Keyword><Normal Text> Staircase.</Normal Text><br/>
+<Normal Text>  </Normal Text><Keyword>Module</Keyword><Normal Text> Triangular.</Normal Text><br/>
+<Normal Text>    </Normal Text><Comment>(** Each row adds one more cell than the row before it.</Comment><br/>
+<Comment>        (* Lexer probe: [End Triangular.] is still inside a comment. *)</Comment><br/>
+<Comment>        The outer comment continues here. *)</Comment><br/>
+<Normal Text>    </Normal Text><Keyword>Fixpoint</Keyword><Normal Text> </Normal Text><Function>triangle</Function><Normal Text> (n : </Normal Text><Data Type>nat</Data Type><Normal Text>) : </Normal Text><Data Type>nat</Data Type><Normal Text> </Normal Text><Operator>:=</Operator><br/>
+<Normal Text>      </Normal Text><Control Flow>match</Control Flow><Normal Text> n </Normal Text><Control Flow>with</Control Flow><br/>
+<Normal Text>      </Normal Text><Operator>|</Operator><Normal Text> </Normal Text><DecVal>0</DecVal><Normal Text> </Normal Text><Operator>=></Operator><Normal Text> </Normal Text><DecVal>0</DecVal><br/>
+<Normal Text>      </Normal Text><Operator>|</Operator><Normal Text> </Normal Text><Constant>S</Constant><Normal Text> k </Normal Text><Operator>=></Operator><Normal Text> triangle k + </Normal Text><Constant>S</Constant><Normal Text> k</Normal Text><br/>
+<Normal Text>      </Normal Text><Control Flow>end</Control Flow><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Declare</Keyword><Normal Text> </Normal Text><Keyword>Scope</Keyword><Normal Text> triangle_scope.</Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Delimit</Keyword><Normal Text> </Normal Text><Keyword>Scope</Keyword><Normal Text> triangle_scope </Normal Text><Control Flow>with</Control Flow><Normal Text> tri.</Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Notation</Keyword><Normal Text> </Normal Text><String>"'△' n"</String><Normal Text> </Normal Text><Operator>:=</Operator><Normal Text> (triangle n)</Normal Text><br/>
+<Normal Text>      (</Normal Text><Control Flow>at</Control Flow><Normal Text> level </Normal Text><DecVal>35</DecVal><Normal Text>, </Normal Text><Constant>right</Constant><Normal Text> associativity) : triangle_scope.</Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Local</Keyword><Normal Text> </Normal Text><Keyword>Open</Keyword><Normal Text> </Normal Text><Keyword>Scope</Keyword><Normal Text> triangle_scope.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Inductive</Keyword><Normal Text> </Normal Text><Data Type>Rows</Data Type><Normal Text> : </Normal Text><Data Type>nat</Data Type><Normal Text> → </Normal Text><Data Type>nat</Data Type><Normal Text> → </Normal Text><Data Type>Prop</Data Type><Normal Text> </Normal Text><Operator>:=</Operator><br/>
+<Normal Text>    </Normal Text><Operator>|</Operator><Normal Text> empty_rows : Rows </Normal Text><DecVal>0</DecVal><Normal Text> </Normal Text><DecVal>0</DecVal><br/>
+<Normal Text>    </Normal Text><Operator>|</Operator><Normal Text> add_row : ∀ n cells, Rows n cells → Rows (</Normal Text><Constant>S</Constant><Normal Text> n) (cells + </Normal Text><Constant>S</Constant><Normal Text> n).</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Section</Keyword><Normal Text> Graph.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Theorem</Keyword><Normal Text> </Normal Text><Function>rows_spec</Function><Normal Text> : ∀ n cells, Rows n cells ↔ cells = △ n.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Proof</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>intros</Built-in><Normal Text> n cells. </Normal Text><Built-in>split</Built-in><Normal Text>.</Normal Text><br/>
+<Normal Text>        - </Normal Text><Built-in>intro</Built-in><Normal Text> derivation.</Normal Text><br/>
+<Normal Text>          </Normal Text><Built-in>induction</Built-in><Normal Text> derivation </Normal Text><Control Flow>as</Control Flow><Normal Text> [</Normal Text><Operator>|</Operator><Normal Text> k c previous IH].</Normal Text><br/>
+<Normal Text>          + </Normal Text><Built-in>reflexivity</Built-in><Normal Text>.</Normal Text><br/>
+<Normal Text>          + cbn [triangle]. now </Normal Text><Built-in>rewrite</Built-in><Normal Text> IH.</Normal Text><br/>
+<Normal Text>        - </Normal Text><Built-in>intro</Built-in><Normal Text> H. </Normal Text><Built-in>subst</Built-in><Normal Text> cells.</Normal Text><br/>
+<Normal Text>          </Normal Text><Built-in>induction</Built-in><Normal Text> n </Normal Text><Control Flow>as</Control Flow><Normal Text> [</Normal Text><Operator>|</Operator><Normal Text> k IH].</Normal Text><br/>
+<Normal Text>          + </Normal Text><Built-in>exact</Built-in><Normal Text> empty_rows.</Normal Text><br/>
+<Normal Text>          + cbn [triangle]. now </Normal Text><Built-in>apply</Built-in><Normal Text> add_row.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Qed</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>End</Keyword><Normal Text> Graph.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Module</Keyword><Normal Text> Identities.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Theorem</Keyword><Normal Text> </Normal Text><Function>twice_triangle</Function><Normal Text> : ∀ n, </Normal Text><DecVal>2</DecVal><Normal Text> * (△ n) = n * </Normal Text><Constant>S</Constant><Normal Text> n.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Proof</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>intro</Built-in><Normal Text> n. </Normal Text><Built-in>induction</Built-in><Normal Text> n </Normal Text><Control Flow>as</Control Flow><Normal Text> [</Normal Text><Operator>|</Operator><Normal Text> k IH].</Normal Text><br/>
+<Normal Text>        - </Normal Text><Built-in>reflexivity</Built-in><Normal Text>.</Normal Text><br/>
+<Normal Text>        - change (</Normal Text><DecVal>2</DecVal><Normal Text> * (triangle k + </Normal Text><Constant>S</Constant><Normal Text> k) = </Normal Text><Constant>S</Constant><Normal Text> k * </Normal Text><Constant>S</Constant><Normal Text> (</Normal Text><Constant>S</Constant><Normal Text> k)).</Normal Text><br/>
+<Normal Text>          nia.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Qed</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Theorem</Keyword><Normal Text> </Normal Text><Function>split_triangle</Function><Normal Text> : ∀ m n,</Normal Text><br/>
+<Normal Text>        △ (m + n) = △ m + △ n + m * n.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Proof</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>intros</Built-in><Normal Text> m n.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>pose</Built-in><Normal Text> proof (twice_triangle (m + n)) </Normal Text><Control Flow>as</Control Flow><Normal Text> Hsum.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>pose</Built-in><Normal Text> proof (twice_triangle m) </Normal Text><Control Flow>as</Control Flow><Normal Text> Hm.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>pose</Built-in><Normal Text> proof (twice_triangle n) </Normal Text><Control Flow>as</Control Flow><Normal Text> Hn.</Normal Text><br/>
+<Normal Text>        nia.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Qed</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>End</Keyword><Normal Text> Identities.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>Section</Keyword><Normal Text> Examples.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Example</Keyword><Normal Text> </Normal Text><Function>six_rows</Function><Normal Text> : Rows </Normal Text><DecVal>6</DecVal><Normal Text> </Normal Text><DecVal>21</DecVal><Normal Text>.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Proof</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text>        </Normal Text><Built-in>apply</Built-in><Normal Text> (proj2 (rows_spec </Normal Text><DecVal>6</DecVal><Normal Text> </Normal Text><DecVal>21</DecVal><Normal Text>)). </Normal Text><Built-in>reflexivity</Built-in><Normal Text>.</Normal Text><br/>
+<Normal Text>      </Normal Text><Keyword>Qed</Keyword><Normal Text>.</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>      </Normal Text><Comment>(* The period, comment delimiters and doubled quotes are string data. *)</Comment><br/>
+<Normal Text>      </Normal Text><Keyword>Definition</Keyword><Normal Text> </Normal Text><Function>lexer_sample</Function><Normal Text> : </Normal Text><Data Type>string</Data Type><Normal Text> </Normal Text><Operator>:=</Operator><br/>
+<Normal Text>        </Normal Text><String>"Qed. (* still a string *) </String><Special Char>""</Special Char><String>△</String><Special Char>""</Special Char><String>"</String><Normal Text>%</Normal Text><Data Type>string</Data Type><Normal Text>.</Normal Text><br/>
+<Normal Text>    </Normal Text><Keyword>End</Keyword><Normal Text> Examples.</Normal Text><br/>
+<Normal Text>  </Normal Text><Keyword>End</Keyword><Normal Text> Triangular.</Normal Text><br/>
+<Keyword>End</Keyword><Normal Text> Staircase.</Normal Text><br/>
+<Normal Text></Normal Text><br/>

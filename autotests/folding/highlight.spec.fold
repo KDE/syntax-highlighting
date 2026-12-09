@@ -39,6 +39,41 @@ Epoch:               %macro no further syntax check afer macro!
 Invalidtag:          Some value
 Invalid content in this section (only tags are allowed)
   
+# Newer tags:
+SourceLicense:       GPL-3.0-or-later AND CC-BY-4.0 AND CC-BY-SA-4.0
+VCS:                 git:%{giturl}.git
+BugURL:              https://example.com/bugs
+ModularityLabel:     foo:bar:1
+DistTag:             .el9
+DocDir:              %{_docdir}/foo
+Prefixes:            /opt/foo
+BuildSystem:         maven
+BuildOption:         usesJavaPackagesBootstrap
+BuildOption(conf):   --enable-fu
+BuildOption:         artifact ":plexus-cipher" {
+BuildOption:         }
+# Multi-line values:
+License:             %{shrink:
+  GPL-3.0-or-later AND
+  (Apache-2.0 OR MIT) AND
+  (Unlicense OR MIT)
+}
+Summary:             %{span:
+  A short summary
+  spanning multiple lines
+}
+# Nested braces inside a multi-line macro value:
+BuildOption:         %{shrink:
+  buildRequires {
+    version "org.apache.maven:" "4.0.0-rc-4"
+  }
+}
+# Expression expansion:
+%bcond maven_reporting %[!(%{with bootstrap} || 0%{?rhel})]
+%bcond extra_tests %[%{with gnutls} && %{with sqlite}]
+%[5 * 1024]
+%[1 < 2 ? "true" : "false"]
+  
 # You can use conditions in specs (highlighted with region markers):
 <beginfold id='1'>%if</beginfold id='1'> 0%{?mandriva_version}  
 # numbers and strings are distingished: string:

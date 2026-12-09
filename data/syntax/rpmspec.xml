@@ -9,7 +9,7 @@
   <!ENTITY predefined_commands "(if|&arch_conditionals_names;|&os_conditionals_names;|else|endif|define|undefine|package|description|&command_section_name;|changelog)($|[^&a_valid_char_in_macro_names;])">
   <!ENTITY lookahead_whitespace_eol "(?=($| |\t))">
 ]>
-<language name="RPM Spec" version="13" kateversion="5.79" section="Other" extensions="*.spec" mimetype="text/x-rpm-spec" license="Public Domain">
+<language name="RPM Spec" version="14" kateversion="5.79" section="Other" extensions="*.spec" mimetype="text/x-rpm-spec" license="Public Domain">
 
 <!-- The entities "arch" and "os" are based on /usr/lib/rpm/rpmrc (in the version coming with openSUSE 11.4). -->
 
@@ -112,8 +112,8 @@
         <DetectChar context="macro entry in package section" char="%" lookAhead="true" />
         <!-- Handle tags: -->
         <RegExpr attribute="Tag" context="tag_line_package" String="^(Conflicts|Obsoletes|Provides|Requires|Requires\([^)]*\)|Enhances|Suggests|BuildConflicts|BuildRequires|Recommends|PreReq|BuildPreReq|Supplements|OrderWithRequires|RemovePathPostfixes)[ \t]*:[ \t]*" column="0"/>
-        <RegExpr attribute="Tag" context="tag_line_string" String="^(Copyright|License|Summary|Summary\([^)]*\)|Distribution|Vendor|Packager|Group|Source\d*|Patch\d*|BuildRoot|Prefix)[ \t]*:[ \t]*" column="0"/>
-        <RegExpr attribute="Tag" context="tag_line_string_only_one_word" String="^(Name|Version|Release|Url|URL)[ \t]*:[ \t]*" column="0"/>
+        <RegExpr attribute="Tag" context="tag_line_string" String="^(Copyright|License|SourceLicense|Summary|Summary\([^)]*\)|Distribution|Vendor|Packager|Group|Source\d*|Patch\d*|BuildRoot|Prefix(es)?|VCS|Vcs|BugURL|Bugurl|ModularityLabel|Modularitylabel|DistTag|Disttag|DocDir|BuildOption(\([^)]*\))?)[ \t]*:[ \t]*" column="0"/>
+        <RegExpr attribute="Tag" context="tag_line_string_only_one_word" String="^(Name|Version|Release|Url|URL|BuildSystem|Buildsystem)[ \t]*:[ \t]*" column="0"/>
         <RegExpr attribute="Tag" context="tag_line_os" String="^(ExclusiveOs|ExcludeOs)[ \t]*:[ \t]*" column="0"/>
         <RegExpr attribute="Tag" context="tag_line_arch" String="^(BuildArch|BuildArchitectures|ExclusiveArch|ExcludeArch)[ \t]*:[ \t]*" column="0"/>
         <RegExpr attribute="Tag" context="tag_line_integer" String="^(Epoch|Serial|Nosource|Nopatch)[ \t]*:[ \t]*" column="0"/>
@@ -396,6 +396,8 @@
         <Detect2Chars attribute="Keyword" context="#stay" char="!" char1="="/>
         <AnyChar attribute="Keyword" context="#stay" String="!&lt;&gt;" />
         <Detect2Chars attribute="Keyword" context="#stay" char="|" char1="|"/>
+        <!-- arithmetic and ternary operators -->
+        <AnyChar attribute="Keyword" context="#stay" String="+-*/?:" />
         <!-- %if interpretates values either as integer or as string -->
         <Int attribute="Integer" context="#stay" additionalDeliminator="!("/>
         <DetectIdentifier attribute="String" context="#stay" />
@@ -446,6 +448,7 @@
         <!-- Handle normal macros -->
         <Detect2Chars attribute="Macro call" context="#pop!macro content in braces" char="%" char1="{" />
         <Detect2Chars attribute="Macro call" context="#pop!macro content in parenthesis" char="%" char1="(" />
+        <Detect2Chars attribute="Macro call" context="#pop!macro content in brackets" char="%" char1="[" />
         <!-- Keywords: -->
         <RegExpr attribute="Control Flow" context="expression after _if_ statement" String="%(if!?)&lookahead_whitespace_eol;" firstNonSpace="true" beginRegion="if_block" />
         <RegExpr attribute="Control Flow" context="parameters after ifarch" String="%&arch_conditionals_names;&lookahead_whitespace_eol;" firstNonSpace="true" beginRegion="if_block" />
@@ -468,9 +471,10 @@
 
       <!-- Used internally by "handle_percent" -->
       <context attribute="Macro call" lineEndContext="#pop" name="normal macro content in braces">
+        <DetectChar attribute="Macro call" context="normal macro content in braces" char="{" />
         <DetectChar attribute="Macro call" context="#pop" char="}" />
         <DetectIdentifier attribute="Macro call"/>
-        <AnyChar attribute="Error" context="#stay" String="({)" />
+        <AnyChar attribute="Error" context="#stay" String="()" />
         <!--(This seems to be confusing instead of helping)AnyChar attribute="Keyword" context="#stay" String="!?:" /-->
         <!-- Handle % -->
         <DetectChar context="handle_percent" char="%" lookAhead="1"/>
@@ -489,6 +493,28 @@
       <context attribute="Macro call" lineEndContext="#pop" name="macro content in braces" fallthroughContext="#pop!normal macro content in braces">
         <StringDetect attribute="Macro call" context="#pop!macro_expand" String="expand:"/>
         <StringDetect attribute="Macro call" context="#pop!macro_lua" String="lua:"/>
+        <!-- Keep highlighting the content of these macros when it spans multiple lines. -->
+        <StringDetect attribute="Macro call" context="#pop!macro multiline content" String="shrink:"/>
+        <StringDetect attribute="Macro call" context="#pop!macro multiline content" String="span:"/>
+      </context>
+
+      <!-- Used internally by "macro content in braces"
+      Context for %{shrink:...} and %{span:...}, whose content may span multiple lines.
+      RPM counts balanced braces, so nested blocks such as "buildRequires { ... }"
+      must not terminate the macro at their closing brace. -->
+      <context attribute="String" lineEndContext="#stay" name="macro multiline content">
+        <DetectChar attribute="String" context="macro multiline content nested" char="{" />
+        <DetectChar attribute="Macro call" context="#pop" char="}" />
+        <!-- Handle % -->
+        <DetectChar context="handle_percent" char="%" lookAhead="1"/>
+      </context>
+
+      <!-- Used internally by "macro multiline content" for balanced braces. -->
+      <context attribute="String" lineEndContext="#stay" name="macro multiline content nested">
+        <DetectChar attribute="String" context="macro multiline content nested" char="{" />
+        <DetectChar attribute="String" context="#pop" char="}" />
+        <!-- Handle % -->
+        <DetectChar context="handle_percent" char="%" lookAhead="1"/>
       </context>
 
       <!-- Used internally by "handle_percent"
@@ -497,6 +523,15 @@
         <DetectChar attribute="Macro call" context="#pop#pop" char=")" />
         <DetectChar context="handle_percent" char="%" lookAhead="1"/>
         <DetectIdentifier attribute="Macro call"/>
+      </context>
+
+      <!-- Used internally by "handle_percent"
+      Context for %[ expression expansion ] -->
+      <context attribute="Error" lineEndContext="#pop" name="macro content in brackets">
+        <DetectChar attribute="Macro call" context="#pop" char="]" />
+        <!-- Int does not recognize a number directly after "%[", so match it explicitly. -->
+        <RegExpr attribute="Integer" context="#stay" String="[0-9]+" />
+        <IncludeRules context="expression after _if_ statement"/>
       </context>
 
       <!-- Used internally by "handle_percent"

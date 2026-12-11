@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    KDE XML syntax definition for Beluga. Converted from Visual Studio Code
+    extensions by Matthew Alan Le Brun
+    (https://github.com/MatthewAlanLeBrun/beluga-vscode) and Lea Trogni
+    (https://github.com/LeaTrogni/beluga-vscode-extension) and further tweaked
+    by Clément Aubert to fit the Syntax Highlighting Engine requirements and
+    integrate suggestions by Gabriele Cecilia.
+
+    Grammar at https://www.cs.mcgill.ca/~complogic/beluga/manual/#s32
+-->
+
+<language name="Beluga" version="1" kateversion="5.0"
+          section="Sources"
+          extensions="*.bel"
+          alternativeNames="beluga"
+          casesensitive="1"
+          author="Clément Aubert (clement.aubert@math.cnrs.fr) from original files by Matthew Alan Le Brun and Lea Trogni."
+          license="MIT">
+  <highlighting>
+
+    <list name="control">
+      <item>Bool</item>
+      <item>FN</item>
+      <item>and</item>
+      <item>as</item>
+      <item>block</item>
+      <item>case</item>
+      <item>ctype</item>
+      <item>else</item>
+      <item>end</item>
+      <item>ffalse</item>
+      <item>fn</item>
+      <item>fun</item>
+      <item>impossible</item>
+      <item>in</item>
+      <item>include</item>
+      <item>let</item>
+      <item>mlam</item>
+      <item>module</item>
+      <item>new</item>
+      <item>of</item>
+      <item>some</item>
+      <item>struct</item>
+      <item>then</item>
+      <item>trust</item>
+      <item>ttrue</item>
+    </list>
+
+    <list name="harpoon">
+      <item>by</item>
+      <item>intros</item>
+      <item>proof</item>
+      <item>solve</item>
+      <item>split</item>
+      <item>total</item>
+      <item>unboxed</item>
+    </list>
+
+    <list name="storage">
+      <item>type</item>
+    </list>
+
+    <contexts>
+
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <!-- Comments: doc form, then block form, then line form -->
+        <StringDetect attribute="Doc Comment" context="DocComment" String="%{{" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="BlockComment" char="%" char1="{" beginRegion="Comment"/>
+        <DetectChar attribute="Comment" context="LineComment" char="%"/>
+
+        <!-- Pragmas: a double-dash and a name, arguments up to the terminating period -->
+        <RegExpr attribute="Pragma" context="PragmaArgs" String="--(?:coverage|warncoverage|nostrengthen|infix|prefix|postfix|assoc|name|abbrev|open|query)\b"/>
+        <!-- Any other pragma name: highlight the word only -->
+        <RegExpr attribute="Pragma" context="#stay" String="--[a-zA-Z]+"/>
+
+        <!-- Totality declaration: / total k (f _ k) / -->
+        <RegExpr attribute="Totality" context="Totality" String="/(?=\s*total\b)"/>
+
+        <!-- Turnstile, then arrows (before the generic infix operator rule) -->
+        <RegExpr attribute="Turnstile" context="#stay" String="\|-|⊢"/>
+        <RegExpr attribute="Arrow" context="#stay" String="-&gt;|&lt;-|=&gt;|==|→|←|⇒"/>
+
+        <!-- Brackets, including the < > of tuples such as < . T > -->
+        <AnyChar attribute="Bracket" context="#stay" String="[]{}()&lt;&gt;"/>
+
+        <!-- Keywords that introduce a name: highlight the name that follows -->
+        <RegExpr attribute="Storage Type" context="RecName" String="\brec\b"/>
+        <RegExpr attribute="Keyword" context="TypeName" String="\b(?:LF|schema|inductive|Inductive|coinductive|Coinductive|stratified|typedef)\b"/>
+
+        <!-- Keywords -->
+        <keyword attribute="Keyword" context="#stay" String="control"/>
+        <keyword attribute="Harpoon" context="#stay" String="harpoon"/>
+        <keyword attribute="Storage Type" context="#stay" String="storage"/>
+
+        <!-- Numbers -->
+        <RegExpr attribute="Number" context="#stay" String="\b[0-9]+(\.[0-9]+)?\b"/>
+
+        <!-- Name being declared or bound:  tp : type.   {g:ctx}   x:tm   -->
+        <RegExpr attribute="Binder" context="#stay" String="[A-Za-z_](?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*(?=\s*:(?!:))"/>
+
+        <!-- Constructor after "| " -->
+        <RegExpr attribute="Operator" context="CtorName" String="\|(?=\s)"/>
+
+        <!-- Capitalised names: meta-variables -->
+        <RegExpr attribute="Metavariable" context="#stay" String="\b[A-Z](?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*"/>
+
+        <!-- Greek letters (contexts, schemas, ...) -->
+        <RegExpr attribute="Greek" context="#stay" String="[ΓΔ∆ΘΛΞΠΣΦΨΩαβγδεζηθικλμνξοπρστυφχψω]'*"/>
+
+        <!-- Wildcard -->
+        <RegExpr attribute="Wildcard" context="#stay" String="\b_\b"/>
+
+        <!-- Plain lowercase identifiers: consume whole so \b rules behave -->
+        <RegExpr attribute="Normal Text" context="#stay" String="[a-z_](?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*"/>
+
+        <!-- Generic infix operators -->
+        <RegExpr attribute="Operator" context="#stay" String="[/=@^+\-*$|:][|!$%&amp;*+./:&lt;=&gt;?@^~-]*"/>
+
+        <!-- Holes: ? and ?name -->
+        <RegExpr attribute="Hole" context="#stay" String="\?(?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*"/>
+      </context>
+
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop">
+        <IncludeRules context="##Alerts"/>
+      </context>
+
+      <!-- Block comments nest -->
+      <context name="BlockComment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="BlockComment" char="%" char1="{" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="#pop" char="}" char1="%" endRegion="Comment"/>
+        <IncludeRules context="##Alerts"/>
+      </context>
+
+      <!-- Documentation comment: percent, two open braces ... two close braces, percent -->
+      <context name="DocComment" attribute="Doc Comment" lineEndContext="#stay">
+        <StringDetect attribute="Doc Comment" context="#pop" String="}}%" endRegion="Comment"/>
+        <IncludeRules context="##Alerts"/>
+      </context>
+
+      <!-- Pragma arguments, ended by a period that is followed by whitespace or end of line -->
+      <context name="PragmaArgs" attribute="Normal Text" lineEndContext="#stay">
+        <Detect2Chars attribute="Normal Text" context="#stay" char="." char1="."/>
+        <RegExpr attribute="Pragma" context="#pop" String="\.(?!\S)"/>
+        <RegExpr attribute="Keyword" context="#stay" String="\b(?:none|left|right)\b"/>
+        <IncludeRules context="Normal"/>
+      </context>
+
+      <!-- / total k (f _ k) /  : the whole declaration is one annotation -->
+      <context name="Totality" attribute="Totality" lineEndContext="#stay">
+        <keyword attribute="Keyword" context="#stay" String="harpoon"/>
+        <DetectChar attribute="Totality" context="#pop" char="/"/>
+      </context>
+
+      <!-- After "rec": one identifier is the function name -->
+      <context name="RecName" attribute="Normal Text" lineEndContext="#pop" fallthrough="true" fallthroughContext="#pop">
+        <DetectSpaces attribute="Normal Text" context="#stay"/>
+        <RegExpr attribute="Function" context="#pop" String="[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\d#$?\-=](?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*"/>
+      </context>
+
+      <!-- After LF / schema / inductive / ...: one identifier is a type name -->
+      <context name="TypeName" attribute="Normal Text" lineEndContext="#pop" fallthrough="true" fallthroughContext="#pop">
+        <DetectSpaces attribute="Normal Text" context="#stay"/>
+        <RegExpr attribute="Type" context="#pop" String="[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\d#$?\-=](?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*"/>
+      </context>
+
+      <!-- After "| ": one identifier is a constructor -->
+      <context name="CtorName" attribute="Normal Text" lineEndContext="#pop" fallthrough="true" fallthroughContext="#pop">
+        <DetectSpaces attribute="Normal Text" context="#stay"/>
+        <RegExpr attribute="Constructor" context="#pop" String="[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\d#$?\-=](?:[^\s.,:;%|&quot;\\()\[\]{}&lt;&gt;⊢→←⇒\-=]|-(?!&gt;)|=(?!&gt;))*"/>
+      </context>
+
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Doc Comment" defStyleNum="dsDocumentation"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Harpoon" defStyleNum="dsControlFlow"/>
+      <itemData name="Storage Type" defStyleNum="dsKeyword"/>
+      <itemData name="Pragma" defStyleNum="dsPreprocessor"/>
+      <itemData name="Totality" defStyleNum="dsAnnotation"/>
+      <itemData name="Number" defStyleNum="dsFloat"/>
+      <itemData name="Type" defStyleNum="dsDataType"/>
+      <itemData name="Metavariable" defStyleNum="dsVariable"/>
+      <itemData name="Greek" defStyleNum="dsDataType"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Binder" defStyleNum="dsAttribute"/>
+      <itemData name="Constructor" defStyleNum="dsConstant"/>
+      <itemData name="Wildcard" defStyleNum="dsSpecialChar"/>
+      <itemData name="Operator" defStyleNum="dsOperator"/>
+      <itemData name="Turnstile" defStyleNum="dsOperator"/>
+      <itemData name="Arrow" defStyleNum="dsOperator"/>
+      <itemData name="Bracket" defStyleNum="dsNormal"/>
+      <itemData name="Hole" defStyleNum="dsOthers" bold="1"/>
+    </itemDatas>
+
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="%"/>
+      <comment name="multiLine" start="%{" end="}%" region="Comment"/>
+    </comments>
+    <keywords casesensitive="1"/>
+  </general>
+</language>

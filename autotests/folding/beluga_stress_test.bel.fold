@@ -1,0 +1,120 @@
+<beginfold id='1'>%{</beginfold id='1'> ==========================================================================
+Beluga Syntax Highlighter Stress Test
+Compile with
+beluga beluga_stress_test.bel
+========================================================================== <endfold id='1'>}%</endfold id='1'>
+
+<beginfold id='1'>%{</beginfold id='1'> Following https://invent.kde.org/frameworks/syntax-highlighting#licensing                        <endfold id='1'>}%</endfold id='1'>
+<beginfold id='1'>%{</beginfold id='1'> SPDX-FileCopyrightText: 2026 Clément Aubert <clement.aubert@math.cnrs.fr> and Gabriele Cecilia   <endfold id='1'>}%</endfold id='1'>
+<beginfold id='1'>%{</beginfold id='1'> SPDX-License-Identifier: MIT                                                                     <endfold id='1'>}%</endfold id='1'>
+
+<beginfold id='1'>%{</beginfold id='1'> Testing comments <endfold id='1'>}%</endfold id='1'>
+
+<beginfold id='1'>%{</beginfold id='1'> A comment "with a string" and keywords such as by, schema, fn.
+   It also contains { braces } and % sign, as well as
+    <beginfold id='1'>%{</beginfold id='1'>
+      Nested comment block
+    <endfold id='1'>}%</endfold id='1'>
+   And voilà !
+<endfold id='1'>}%</endfold id='1'>
+
+<beginfold id='1'>%{{</beginfold id='1'> This is a documentation comment. <endfold id='1'>}}%</endfold id='1'>
+
+<beginfold id='1'>%{{</beginfold id='1'> This is a documentation comment. %{ with a comment inside }% <endfold id='1'>}}%</endfold id='1'>
+
+<beginfold id='1'>%{</beginfold id='1'>
+  TODO: alert keywords
+<endfold id='1'>}%</endfold id='1'>
+
+% Line comments, with various symbols: \ \\ \% ---> -> |- ⊢ %%%
+
+% ---------------------------------------------------------------------------
+% LF signature: type families, constructors, binders, pragmas
+% ---------------------------------------------------------------------------
+
+LF tp : type =
+  | i : tp
+  | arr : tp -> tp -> tp
+;
+--name tp T.
+
+LF tm : tp -> type =
+  | app : tm (arr T S) -> tm T -> tm S
+  | lam : (tm T -> tm S) -> tm (arr T S)
+;
+--name tm E.
+
+LF eq : tp -> tp -> type =
+  | eq_i : eq i i
+  | eq_arr : eq A1 A2 -> eq B1 B2 -> eq (arr A1 B1) (arr A2 B2)
+;
+
+schema ctx = tm T;
+schema tctx = some [T:tp] block x:tm T;
+
+% Older declaration LF style
+nat : type.
+z   : nat.
+s   : nat -> nat.
+plus: nat -> nat -> nat -> type.
+p_z : plus z N N.
+p_s : plus M N K -> plus (s M) N (s K).
+
+% ---------------------------------------------------------------------------
+% Computation-level inductive type and a total function on it
+% ---------------------------------------------------------------------------
+
+inductive Nat : ctype =
+  | Zero : Nat
+  | Succ : Nat -> Nat
+;
+
+rec plus : Nat -> Nat -> Nat =
+/ total 1 /
+fn a => fn b => case a of
+  | Zero => b
+  | Succ a' => Succ (plus a' b)
+;
+
+stratified Eq : {T : [ ⊢ tp]} [ ⊢ tm T] → [ ⊢ tm T] → ctype =
+  | Refl : Eq [ ⊢ T] [ ⊢ E] [ ⊢ E]
+;
+
+typedef Pair : ctype = [ ⊢ tp] ;
+
+% ---------------------------------------------------------------------------
+% Proofs as programs: mlam, case, let ... in, totality annotation
+% ---------------------------------------------------------------------------
+
+rec tp-refl : {A : [ |- tp]} [ |- eq A A] =
+/ total a (tp-refl a) /
+mlam A => case [ |- A] of
+  | [ |- arr X X1] =>
+    let [ |- EQ_Y] = tp-refl [ |- X] in
+    let [ |- EQ_X] = tp-refl [ |- X1] in
+    [ |- eq_arr EQ_Y EQ_X]
+  | [ |- i] => [ |- eq_i]
+;
+
+% ---------------------------------------------------------------------------
+% Contexts, weakening (T[]), and an LF lambda binder (\x. ...)
+% ---------------------------------------------------------------------------
+
+rec same-term : (g:ctx) [g ⊢ tm T[]] → [g ⊢ tm T[]] =
+fn e ⇒ e
+;
+
+rec identity : [ ⊢ tm (arr T T)] =
+[ ⊢ lam (\x. x)]
+;
+
+<beginfold id='1'>%{</beginfold id='1'> Making sure keywords are skipped <endfold id='1'>}%</endfold id='1'>
+
+% Define a recursive computation-level function
+rec add_is_precong_test : [ |- nat ] -> [ |- nat ] -> [ |- nat ] =
+  fn x => fn y =>
+    case x of
+    | [ |- z ] => y
+    | [ |- s N ] =>
+        let [ |- R ] = add_is_precong_test [ |- N ] y in
+        [ |- s R ];

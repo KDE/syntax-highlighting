@@ -30,7 +30,7 @@ target_link_libraries(theme_test KF6SyntaxHighlighting Qt6::Test)
 add_executable(themepreviewicon_test themepreviewicon_test.cpp)
 ecm_mark_nongui_executable(themepreviewicon_test)
 add_test(NAME themepreviewicon_test COMMAND themepreviewicon_test ${OFFSCREEN_QPA})
-target_link_libraries(themepreviewicon_test KF6SyntaxHighlighting Qt6::Test)
+target_link_libraries(themepreviewicon_test KF6SyntaxHighlighting Qt6::Test ${OFFSCREEN_QPA_PLUGIN})
 
 add_executable(testhighlighter_test testhighlighter.cpp)
 ecm_mark_nongui_executable(testhighlighter_test)
@@ -50,7 +50,7 @@ target_link_libraries(folding_test KF6SyntaxHighlighting Qt6::Test)
 add_executable(syntaxhighlighter_test syntaxhighlighter_test.cpp)
 ecm_mark_nongui_executable(syntaxhighlighter_test)
 add_test(NAME syntaxhighlighter_test COMMAND syntaxhighlighter_test ${OFFSCREEN_QPA})
-target_link_libraries(syntaxhighlighter_test KF6SyntaxHighlighting Qt6::Test)
+target_link_libraries(syntaxhighlighter_test KF6SyntaxHighlighting Qt6::Test ${OFFSCREEN_QPA_PLUGIN})
 
 #
 # benchmarks, don't execute during normal testing

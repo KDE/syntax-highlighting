@@ -94,6 +94,11 @@ ecm_set_disabled_deprecation_versions(
 
 # define which offscreen platform plugin to use for tests
 set(OFFSCREEN_QPA "-platform" "offscreen")
+if (BUILD_SHARED_LIBS)
+    set(OFFSCREEN_QPA_PLUGIN)
+else()
+    set(OFFSCREEN_QPA_PLUGIN Qt6::QOffscreenIntegrationPlugin)
+endif()
 
 #
 # Actually build the stuff

@@ -372,10 +372,7 @@ public:
     //! Resolve context attribute and include tag
     void resolveContexts()
     {
-        QMutableMapIterator<QString, Definition> def(m_definitions);
-        while (def.hasNext()) {
-            def.next();
-            auto &definition = def.value();
+        for (auto &definition : m_definitions) {
             auto &contexts = definition.contexts;
 
             if (contexts.isEmpty()) {
@@ -390,10 +387,7 @@ public:
                 }
             };
 
-            QMutableMapIterator<QString, Context> contextIt(contexts);
-            while (contextIt.hasNext()) {
-                contextIt.next();
-                auto &context = contextIt.value();
+            for (auto &context : contexts) {
                 resolveContextName(definition, context.lineEndContext, context.line, "lineEndContext");
                 resolveContextName(definition, context.lineEmptyContext, context.line, "lineEmptyContext");
                 resolveContextName(definition, context.fallthroughContext, context.line, "fallthroughContext");
@@ -434,10 +428,7 @@ public:
         QMap<const Definition *, const Definition *> maxVersionByDefinitions;
         QMap<const Context::Rule *, IncludedRuleUnreachableBy> unreachableIncludedRules;
 
-        QMapIterator<QString, Definition> def(m_definitions);
-        while (def.hasNext()) {
-            def.next();
-            const auto &definition = def.value();
+        for (const auto &definition : m_definitions) {
             const auto &filename = definition.filename;
 
             auto *maxDef = maxKateVersionDefinition(definition, maxVersionByDefinitions);
@@ -478,13 +469,8 @@ public:
             }
         }
 
-        QMutableMapIterator<const Context::Rule *, IncludedRuleUnreachableBy> unreachableIncludedRuleIt(unreachableIncludedRules);
-        while (unreachableIncludedRuleIt.hasNext()) {
-            unreachableIncludedRuleIt.next();
-            IncludedRuleUnreachableBy &unreachableRulesBy = unreachableIncludedRuleIt.value();
+        for (auto [rule, unreachableRulesBy] : unreachableIncludedRules.asKeyValueRange()) {
             if (unreachableRulesBy.alwaysUnreachable) {
-                auto *rule = unreachableIncludedRuleIt.key();
-
                 if (!rule->parentContext->isOnlyIncluded) {
                     continue;
                 }
@@ -1164,14 +1150,8 @@ private:
         QSet<const Context *> usedContexts;
         QList<const Context *> contexts;
 
-        QMutableMapIterator<QString, Definition> def(m_definitions);
-        while (def.hasNext()) {
-            def.next();
-            auto &definition = def.value();
-            QMutableMapIterator<QString, Context> contextIt(definition.contexts);
-            while (contextIt.hasNext()) {
-                contextIt.next();
-                auto &currentContext = contextIt.value();
+        for (auto &definition : m_definitions) {
+            for (auto &currentContext : definition.contexts) {
                 for (auto &rule : currentContext.rules) {
                     if (rule.type != Context::Rule::Type::IncludeRules) {
                         continue;
@@ -1224,11 +1204,7 @@ private:
         QSet<const Context *> usedContexts;
         QList<const Context *> contexts;
 
-        QMapIterator<QString, Definition> def(m_definitions);
-        while (def.hasNext()) {
-            def.next();
-            const auto &definition = def.value();
-
+        for (const auto &definition : m_definitions) {
             if (definition.firstContext) {
                 usedContexts.insert(definition.firstContext);
                 contexts.clear();
@@ -1283,11 +1259,7 @@ private:
     {
         bool success = true;
 
-        QMapIterator<QString, Context> contextIt(definition.contexts);
-        while (contextIt.hasNext()) {
-            contextIt.next();
-
-            const auto &context = contextIt.value();
+        for (const auto &context : definition.contexts) {
             const auto &filename = definition.filename;
 
             if (!usedContexts.contains(&context)) {
@@ -1874,11 +1846,8 @@ private:
         bool success = true;
 
         bool includeNotSupport = (definition.kateVersion < KateVersion{5, 53});
-        QMapIterator<QString, Keywords> keywordsIt(definition.keywordsList);
-        while (keywordsIt.hasNext()) {
-            keywordsIt.next();
-
-            for (const auto &include : keywordsIt.value().items.includes) {
+        for (const auto &keyword : definition.keywordsList) {
+            for (const auto &include : keyword.items.includes) {
                 if (includeNotSupport) {
                     qWarning() << definition.filename << "line" << include.line
                                << "<include> is only available since version \"5.53\". Please, increase kateversion.";

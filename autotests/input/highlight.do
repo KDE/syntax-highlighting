@@ -87,3 +87,14 @@ program define spellsplit
         }
 
 end
+
+* Stata keywords in a comment: use, clear, for
+    * Indented comment with https://example.org/sample.dta
+use https://example.org/sample.dta, clear // trailing comment
+display 2 * 3
+// Standalone comment
+tabulate region // Valid: whitespace before the comment
+display 1 + /// continue on the next line
+    2
+/* Block comment
+   clear */ display 42

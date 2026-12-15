@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE language>
-<language name="Stata" version="12" kateversion="5.0" section="Scientific" extensions="*.do;*.ado;*.doh;*.DO;*.ADO;*.DOH"
+<language name="Stata" version="13" kateversion="5.0" section="Scientific" extensions="*.do;*.ado;*.doh;*.DO;*.ADO;*.DOH"
  casesensitive="1" priority="5" author="Larry Radbill (Larry.Radbill gmail com)" license="LGPL" >
 
   <highlighting>
@@ -3134,6 +3134,10 @@
 
       <context        attribute="Normal Text"   lineEndContext="#stay" name="Normal Text">
 
+        <!-- Stata line comments and unquoted URLs must precede keywords. -->
+        <DetectChar attribute="Comment" context="Commentar 1" char="*" firstNonSpace="true"/>
+        <RegExpr attribute="String" context="#stay" String="https?://[^\s,&quot;)]+"/>
+
         <keyword      attribute="Keyword"       context="#stay" String="proc-options" />
         <keyword      attribute="Keyword"       context="#stay" String="Internal-Stata-commands" />
         <keyword      attribute="Keyword"       context="#stay" String="procedures" />
@@ -3163,7 +3167,8 @@
 
         <RangeDetect  attribute="Macro"         context="#stay" char= "`" char1= "'" />
 
-        <Detect2Chars attribute="Comment" context="Commentar 1" char="/" char1="/"/>
+        <Detect2Chars attribute="Comment" context="Commentar 1" char="/" char1="/" firstNonSpace="true"/>
+        <RegExpr attribute="Comment" context="Commentar 1" String="[ \t]+//"/>
         <Detect2Chars attribute="Comment" context="Commentar 2" char="/" char1="*" beginRegion="Comment"/>
 
         <DetectChar   attribute="Normal Text"   context="#stay" char="{" beginRegion="block"/>

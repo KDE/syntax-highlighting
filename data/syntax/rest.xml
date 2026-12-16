@@ -44,6 +44,11 @@
         <RegExpr attribute="Code" String="&codedirective;\s+(?:php[345]?)\s*$" context="CodeBlock-php" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;\s+(?:ruby|rb)\s*$" context="CodeBlock-ruby" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;\s+(?:sql)\s*$" context="CodeBlock-sql" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:css)\s*$" context="CodeBlock-css" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:html|xhtml)\s*$" context="CodeBlock-html" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:javascript|js)\s*$" context="CodeBlock-javascript" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:typescript|ts)\s*$" context="CodeBlock-typescript" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:xml)\s*$" context="CodeBlock-xml" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;" context="CodeBlock" column="0"/>
         <RegExpr attribute="Directive" context="#stay" String="^\s*\.\. ([\w\-_\.]+)(:[\w\-_\.]+)*::(\s|$)" minimal="true" column="0"/>
         <RegExpr attribute="Code" String="::$" context="CodeBlock" />
@@ -103,6 +108,51 @@
       <context name="Code" attribute="Code" lineEndContext="#stay" dynamic="true">
         <StringDetect attribute="Code" String="%1" context="#stay" column="0" dynamic="true"/>
         <RegExpr attribute="Normal" String="^." lookAhead="true" context="#pop#pop" column="0"/>
+      </context>
+      <context name="CodeBlock-css" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-css" column="0"/>
+      </context>
+      <context name="Code-css" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##CSS" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-html" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-html" column="0"/>
+      </context>
+      <context name="Code-html" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-javascript" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-javascript" column="0"/>
+      </context>
+      <context name="Code-javascript" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="Normal##JavaScript" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-typescript" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-typescript" column="0"/>
+      </context>
+      <context name="Code-typescript" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##TypeScript" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-xml" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-xml" column="0"/>
+      </context>
+      <context name="Code-xml" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##XML" includeAttrib="true"/>
       </context>
       <context name="CodeBlock-bash" attribute="Code" lineEndContext="#stay">
         <IncludeRules context="CodeBlockStart"/>

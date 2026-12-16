@@ -88,6 +88,10 @@ Text after the code.
 
     int main() { return 0; }
 
+.. code-block:: html
+
+    <p class="note">Text</p>
+
 - A list item with code:
 
   .. sourcecode:: bash

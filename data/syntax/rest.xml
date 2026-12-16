@@ -4,6 +4,7 @@
         <!ENTITY inlinestart "(?:^|(?&lt;=[-\s&apos;&quot;\(\[{&lt;/:‘“’«¡¿‐‑‒–— ]))">
         <!ENTITY inlineend "(?=[-\s’”»‐‑‒–— &apos;&quot;\)\]}&gt;/:\.,;!\?\\]|$)">
         <!ENTITY SimpleReferenceNameChars "\w_\.:\+\-">
+        <!ENTITY codedirective "^\s*\.\. (?:code-block|code|sourcecode)::">
 
         <!-- Keep in sync with Markdown -->
         <!ENTITY startlink "(?:https?|ftp)\://">
@@ -14,7 +15,7 @@
   Copyright 2010 Matt Williams (matt@milliams.com)
   Copyright 2014 Matthew Woehlke (mw_triad@users.sourceforge.net)
   -->
-<language name="reStructuredText" extensions="*.rst" section="Markup" mimetype="text/x-rst" version="11" kateversion="5.0" casesensitive="1">
+<language name="reStructuredText" extensions="*.rst" section="Markup" mimetype="text/x-rst" version="12" kateversion="5.0" casesensitive="1">
 
   <highlighting>
 
@@ -26,8 +27,7 @@
         <RegExpr attribute="Footnote" context="#stay" String="^\s*\.\. \[(\d+|#|\*|#[&SimpleReferenceNameChars;]+)\]\s" minimal="true" column="0"/>
         <RegExpr attribute="Citation" context="#stay" String="^\s*\.\. \[[&SimpleReferenceNameChars;]+\]\s" minimal="true" column="0"/>
         <RegExpr attribute="HyperlinkTarget" context="#stay" String="^\s*(\.\. (__:|_[&SimpleReferenceNameChars; ]+:(\s|$))|__ )" minimal="true" column="0"/>
-        <StringDetect attribute="Code" String=".. code-block::" context="CodeBlock" firstNonSpace="true"/>
-        <StringDetect attribute="Code" String=".. code::" context="CodeBlock" firstNonSpace="true"/>
+        <RegExpr attribute="Code" String="&codedirective;" context="CodeBlock" column="0"/>
         <RegExpr attribute="Directive" context="#stay" String="^\s*\.\. ([\w\-_\.]+)(:[\w\-_\.]+)*::(\s|$)" minimal="true" column="0"/>
         <RegExpr attribute="Code" String="::$" context="CodeBlock" />
         <RegExpr attribute="SubstitutionDefinition" context="#stay" String="^\s*\.\. \|[&SimpleReferenceNameChars; ]+\|\s+[&SimpleReferenceNameChars;]+::\s" minimal="true" column="0"/>
@@ -72,8 +72,15 @@
         <IncludeRules context="##Comments"/>
       </context>
 
+      <!-- The lines after a code directive: its options, then the code, which starts at the first indented line -->
       <context name="CodeBlock" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
         <RegExpr attribute="Code" String="^(\s+)(?=\S)" context="Code" column="0"/>
+      </context>
+      <context name="CodeBlockStart" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Field" String="^\s+:[^:\s][^:]*:(?=\s|$)" context="#stay" column="0"/>
+        <!-- A directive without content -->
+        <RegExpr attribute="Normal" String="^\S" lookAhead="true" context="#pop" column="0"/>
       </context>
 
       <context name="Code" attribute="Code" lineEndContext="#stay" dynamic="true">

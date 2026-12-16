@@ -68,3 +68,28 @@ Definition title
     Definition description
 
 (``code between parentheses``)
+
+.. code-block:: python
+    :linenos:
+    :caption: Code in a language
+
+    def greet(name):
+        return f"Hello, {name}!"  # A comment
+
+    print(greet("world"))
+
+Text after the code.
+
+- A list item with code:
+
+  .. sourcecode:: bash
+
+      ls -l "$HOME"
+
+  More text of the item.
+
+.. code-block:: unknown-language
+
+    Plain code
+
+.. code-block:: json

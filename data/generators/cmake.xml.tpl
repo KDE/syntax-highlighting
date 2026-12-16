@@ -25,7 +25,7 @@
 <language
     name="CMake"
     version="<!--{version}-->"
-    kateversion="5.62"
+    kateversion="5.79"
     section="Other"
     extensions="CMakeLists.txt;*.cmake;*.cmake.in"
     style="CMake"

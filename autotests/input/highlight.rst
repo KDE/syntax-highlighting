@@ -84,6 +84,10 @@ Text after the code.
 
     fn main() { let x = 1; }
 
+.. code:: cpp
+
+    int main() { return 0; }
+
 - A list item with code:
 
   .. sourcecode:: bash

@@ -15,7 +15,7 @@
   Copyright 2010 Matt Williams (matt@milliams.com)
   Copyright 2014 Matthew Woehlke (mw_triad@users.sourceforge.net)
   -->
-<language name="reStructuredText" extensions="*.rst" section="Markup" mimetype="text/x-rst" version="12" kateversion="5.0" casesensitive="1">
+<language name="reStructuredText" extensions="*.rst" section="Markup" mimetype="text/x-rst" version="13" kateversion="5.79" casesensitive="1">
 
   <highlighting>
 
@@ -34,6 +34,16 @@
         <RegExpr attribute="Code" String="&codedirective;\s+(?:python[23]?|py[23]?)\s*$" context="CodeBlock-python" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;\s+(?:rust|rs)\s*$" context="CodeBlock-rust" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;\s+(?:toml)\s*$" context="CodeBlock-toml" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:bash|sh|shell|ksh)\s*$" context="CodeBlock-bash" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:c|h)\s*$" context="CodeBlock-c" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:cpp|c\+\+|cxx|hpp)\s*$" context="CodeBlock-cpp" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:cmake)\s*$" context="CodeBlock-cmake" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:diff|udiff|patch)\s*$" context="CodeBlock-diff" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:go|golang)\s*$" context="CodeBlock-go" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:java)\s*$" context="CodeBlock-java" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:php[345]?)\s*$" context="CodeBlock-php" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:ruby|rb)\s*$" context="CodeBlock-ruby" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:sql)\s*$" context="CodeBlock-sql" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;" context="CodeBlock" column="0"/>
         <RegExpr attribute="Directive" context="#stay" String="^\s*\.\. ([\w\-_\.]+)(:[\w\-_\.]+)*::(\s|$)" minimal="true" column="0"/>
         <RegExpr attribute="Code" String="::$" context="CodeBlock" />
@@ -93,6 +103,96 @@
       <context name="Code" attribute="Code" lineEndContext="#stay" dynamic="true">
         <StringDetect attribute="Code" String="%1" context="#stay" column="0" dynamic="true"/>
         <RegExpr attribute="Normal" String="^." lookAhead="true" context="#pop#pop" column="0"/>
+      </context>
+      <context name="CodeBlock-bash" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-bash" column="0"/>
+      </context>
+      <context name="Code-bash" attribute="Normal" lineEndContext="#stay" dynamic="true" fallthroughContext="Command##Bash">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Bash" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-c" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-c" column="0"/>
+      </context>
+      <context name="Code-c" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##C" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-cpp" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-cpp" column="0"/>
+      </context>
+      <context name="Code-cpp" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##C++" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-cmake" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-cmake" column="0"/>
+      </context>
+      <context name="Code-cmake" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##CMake" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-diff" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-diff" column="0"/>
+      </context>
+      <context name="Code-diff" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Diff" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-go" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-go" column="0"/>
+      </context>
+      <context name="Code-go" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Go" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-java" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-java" column="0"/>
+      </context>
+      <context name="Code-java" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Java" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-php" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-php" column="0"/>
+      </context>
+      <context name="Code-php" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-ruby" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-ruby" column="0"/>
+      </context>
+      <context name="Code-ruby" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Ruby" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-sql" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-sql" column="0"/>
+      </context>
+      <context name="Code-sql" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##SQL" includeAttrib="true"/>
       </context>
       <!-- The code ends at the first line indented less; whitespace-only lines do not end it -->
       <context name="CodeBlock-csharp" attribute="Code" lineEndContext="#stay">

@@ -80,6 +80,10 @@ Definition title
 
 Text after the code.
 
+.. code:: rust
+
+    fn main() { let x = 1; }
+
 - A list item with code:
 
   .. sourcecode:: bash

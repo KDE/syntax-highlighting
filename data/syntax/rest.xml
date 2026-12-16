@@ -27,6 +27,13 @@
         <RegExpr attribute="Footnote" context="#stay" String="^\s*\.\. \[(\d+|#|\*|#[&SimpleReferenceNameChars;]+)\]\s" minimal="true" column="0"/>
         <RegExpr attribute="Citation" context="#stay" String="^\s*\.\. \[[&SimpleReferenceNameChars;]+\]\s" minimal="true" column="0"/>
         <RegExpr attribute="HyperlinkTarget" context="#stay" String="^\s*(\.\. (__:|_[&SimpleReferenceNameChars; ]+:(\s|$))|__ )" minimal="true" column="0"/>
+        <!-- Code in a language of Pygments' names (as Sphinx and docutils name lexers) gets that language's highlighting -->
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:csharp|cs|c\#)\s*$" context="CodeBlock-csharp" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:ini|cfg|dosini)\s*$" context="CodeBlock-ini" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:json|json5)\s*$" context="CodeBlock-json" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:python[23]?|py[23]?)\s*$" context="CodeBlock-python" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:rust|rs)\s*$" context="CodeBlock-rust" column="0" insensitive="true"/>
+        <RegExpr attribute="Code" String="&codedirective;\s+(?:toml)\s*$" context="CodeBlock-toml" column="0" insensitive="true"/>
         <RegExpr attribute="Code" String="&codedirective;" context="CodeBlock" column="0"/>
         <RegExpr attribute="Directive" context="#stay" String="^\s*\.\. ([\w\-_\.]+)(:[\w\-_\.]+)*::(\s|$)" minimal="true" column="0"/>
         <RegExpr attribute="Code" String="::$" context="CodeBlock" />
@@ -86,6 +93,61 @@
       <context name="Code" attribute="Code" lineEndContext="#stay" dynamic="true">
         <StringDetect attribute="Code" String="%1" context="#stay" column="0" dynamic="true"/>
         <RegExpr attribute="Normal" String="^." lookAhead="true" context="#pop#pop" column="0"/>
+      </context>
+      <!-- The code ends at the first line indented less; whitespace-only lines do not end it -->
+      <context name="CodeBlock-csharp" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-csharp" column="0"/>
+      </context>
+      <context name="Code-csharp" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##C#" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-ini" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-ini" column="0"/>
+      </context>
+      <context name="Code-ini" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##INI Files" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-json" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-json" column="0"/>
+      </context>
+      <context name="Code-json" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##JSON" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-python" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-python" column="0"/>
+      </context>
+      <context name="Code-python" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Python" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-rust" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-rust" column="0"/>
+      </context>
+      <context name="Code-rust" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##Rust" includeAttrib="true"/>
+      </context>
+      <context name="CodeBlock-toml" attribute="Code" lineEndContext="#stay">
+        <IncludeRules context="CodeBlockStart"/>
+        <RegExpr attribute="Normal" String="^(\s+)(?=\S)" context="Code-toml" column="0"/>
+      </context>
+      <context name="Code-toml" attribute="Normal" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Normal" String="%1" context="#stay" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal" String="^\s*\S" lookAhead="true" context="#pop#pop" column="0"/>
+        <IncludeRules context="##TOML" includeAttrib="true"/>
       </context>
     </contexts>
 

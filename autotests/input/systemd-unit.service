@@ -237,6 +237,7 @@ ProtectKernelModules = true
 ProtectKernelLogs = yes
 ProtectControlGroups = y
 RestrictAddressFamilies = ~ AF_INET AF_VSOCK
+IOUringFilter = read ~write
 RestrictFileSystems = ~btrfs ntfs3 \
   @temporary
 RestrictNamespaces = cgroup net \
@@ -486,6 +487,7 @@ RemainAfterElapse = true
 Description = Testing systemd unit
 Documentation = https://docs.kde.org/stable5/en/applications/katepart/highlight.html \
   man:/systemd.unit
+Tags = example.role=worker
 Requires = some.service
 Requisite = some-service-name.service
 Wants = some.service
@@ -2860,6 +2862,7 @@ SocketBindAllow = any ipv4:
 
 ###### socket protocol
 [Socket]
+SocketProtocol = mptcp-auto
 SocketProtocol = sctp
 SocketProtocol = udplite
 ## invalid values
@@ -2870,6 +2873,8 @@ SocketProtocol = sctp udplite
 
 ###### standard input
 [Service]
+StandardInput = broker
+StandardInput = broker-log
 StandardInput = data
 StandardInput = fd
 StandardInput = fd:some_name
@@ -2879,6 +2884,7 @@ StandardInput = socket
 StandardInput = tty
 StandardInput = tty-fail
 StandardInput = tty-force
+StandardInput = tty-graceful
 ## invalid values
 StandardInput = invalid
 # multiple values
@@ -2894,6 +2900,8 @@ StandardInput = file: /some/absolute/path
 [Service]
 # NOTE: Option StandardError accepts the same values.
 StandardOutput = append:/some/absolute/path
+StandardOutput = broker
+StandardOutput = broker-log
 StandardOutput = fd
 StandardOutput = fd:some_name
 StandardOutput = file:/some/absolute/path

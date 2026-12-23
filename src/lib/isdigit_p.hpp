@@ -6,6 +6,9 @@
     SPDX-License-Identifier: MIT
 */
 
+#ifndef KSYNTAXHIGHLIGHTING_ISDIGIT_P_H
+#define KSYNTAXHIGHLIGHTING_ISDIGIT_P_H
+
 #include <QChar>
 
 namespace KSyntaxHighlighting
@@ -19,3 +22,5 @@ inline bool isDigit(QChar c)
 }
 
 }
+
+#endif

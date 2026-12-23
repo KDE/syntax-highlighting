@@ -110,7 +110,7 @@ add_library(SyntaxHighlightingData OBJECT)
 target_sources(SyntaxHighlightingData PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/themes/theme-data.qrc)
 
 # generate the resource file
-set(compressed_xml_dir ${CMAKE_CURRENT_BINARY_DIR}/generated/compressed-syntax)
+set(compressed_xml_dir ${CMAKE_CURRENT_BINARY_DIR}/generated/compressed/syntax)
 set(qrc_xml_file ${CMAKE_CURRENT_BINARY_DIR}/syntax-data-xml.qrc)
 set(qrc_file ${CMAKE_CURRENT_BINARY_DIR}/syntax-data.qrc)
 set(qrc_xml_body "")

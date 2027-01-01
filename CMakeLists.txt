@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 
-set(KF_VERSION "6.34.0")
+set(KF_VERSION "6.35.0")
 project(KSyntaxHighlighting VERSION ${KF_VERSION})
 
 find_package(ECM 6.34.0 REQUIRED NO_MODULE)
